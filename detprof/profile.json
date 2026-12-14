@@ -1,0 +1,29 @@
+{
+  "modules": {
+    "core": true,
+    "heat_seams": false,
+    "raid_probe": false,
+    "telemetry": false
+  },
+  "params": {
+    "brief_max_lines": 25,
+    "cold_runs": 5,
+    "file_max_cols": 100,
+    "file_max_lines": 250,
+    "func_max_lines": 40,
+    "golden_min": 5,
+    "heat_cold_ms": 5,
+    "heat_warm_ms": 30,
+    "poison_min": 2,
+    "probe_coverage_min": 80.0,
+    "probe_max": 5,
+    "red_factor": 2.0,
+    "report_lines": 10,
+    "seal_id_len": 8,
+    "tie_margin": 0.15,
+    "warm_runs": 16,
+    "wave_max_files": 2
+  },
+  "preset": "LITE",
+  "v": 3.2
+}

@@ -1,0 +1,17 @@
+{
+  "cmd": "run",
+  "ts": "2026-12-14T18:46:01+00:00",
+  "seal_id": "DD0FC3DB - Unel - Epithal",
+  "gates": {
+    "G1": "fail",
+    "G2": "ok",
+    "G3": "skip",
+    "G4": "skip",
+    "G5": "skip"
+  },
+  "color": "RED",
+  "status": "OK",
+  "next": "см. статусы рубежей в gates",
+  "warnings": [],
+  "wall_ms": 309
+}

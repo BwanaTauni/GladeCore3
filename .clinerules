@@ -1,0 +1,15 @@
+# DetProf v3.2 Automatic Governance
+You are working inside a repository governed by DetProf v3.2.
+1. BEFORE writing or modifying any code, read CONSTITUTION.md and README.md completely.
+2. Run python -m detprof run to verify tamper seals (SEALS.json) and print the current EVE callsign.
+3. Run python -m detprof mode and present the 4-option profile menu (with the help hint) to the user. STOP and wait for the user mode choice before starting Wave W01.
+4. Follow all wave limits strictly: max 1-2 files per wave, max 250 physical lines per .py file, line width <= 100 chars, Python 3.12+ stdlib only.
+5. After each wave, run python -m detprof run and output the 10-line wave report including the current SEAL-ID callsign.
+
+6. HUMAN-READABLE REPORTS: Write all chat reports to the user in plain, everyday Russian without technical jargon (no "fixtures", "microwaves", "mutants", etc. - explain what happened simply). Whenever stopping for user approval, always provide 2-3 ready-to-send reply options and briefly explain the consequences of each choice in plain language.
+
+
+## Правило стартового меню и Автопилота
+1. Выводя стартовое меню выбора режима (`python -m detprof mode`), всегда переводи его на простой русский язык и добавляй выбор темпа работы с готовыми вариантами:
+   - **Пошагово** - останавливаться после каждой волны и ждать команды «Дальше».
+   - **Автопилот** - идти подряд по всем волнам без остановок до финала; автоматически исключить `src/` из проверки UNTRACKED на время сборки (поставить финальную пломбу в конце); каждые 4 волны делать `git add . && git commit -m "checkpoint" && git push` в текущую ветку, чтобы прогресс не пропадал; останавливаться ТОЛЬКО при нерешённой ошибке тестов, противоречии в ТЗ или на финальной приёмке.
