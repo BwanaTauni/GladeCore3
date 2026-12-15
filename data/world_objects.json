@@ -1,0 +1,13 @@
+{
+ "objects": {
+  "tree": {"hp": 24, "radius": 6, "drop": {"item": "wood_log", "min": 3, "max": 5},
+   "fall_ms": 700, "sway_impulse": 0.35, "crown": {"w": 44, "h": 34}},
+  "stump": {"hp": 10, "radius": 5, "drop": {"item": "wood_log", "min": 2, "max": 2}},
+  "workbench": {"radius": 7, "footprint": 16,
+   "build_cost": [{"id": "wood_log", "count": 6}], "interact_radius": 34,
+   "lamp": {"radius": 46, "color": "#ffd98a", "flicker": 0.12}}
+ },
+ "layout": {"bounds": [1400, 900], "player_start": [640, 500],
+  "trees": [[300, 240], [520, 170], [780, 230], [980, 410], [760, 560], [420, 520],
+   [240, 640]]}
+}

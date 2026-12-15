@@ -1,0 +1,14 @@
+{
+ "recipes": [
+  {"id": "wooden_axe", "out": "wooden_axe", "out_count": 1, "station": "workbench",
+   "needs": [{"id": "wood_log", "count": 3}]},
+  {"id": "wooden_helmet", "out": "wooden_helmet", "out_count": 1, "station": "workbench",
+   "needs": [{"id": "wood_log", "count": 4}]},
+  {"id": "bark_armor", "out": "bark_armor", "out_count": 1, "station": "workbench",
+   "needs": [{"id": "wood_log", "count": 6}]},
+  {"id": "work_gloves", "out": "work_gloves", "out_count": 1, "station": "workbench",
+   "needs": [{"id": "wood_log", "count": 2}]},
+  {"id": "wooden_boots", "out": "wooden_boots", "out_count": 1, "station": "workbench",
+   "needs": [{"id": "wood_log", "count": 3}]}
+ ]
+}

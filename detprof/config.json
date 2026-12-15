@@ -1,0 +1,127 @@
+{
+  "version": "3.2",
+  "current_wave": "W01",
+  "limits": {
+    "max_lines": 250,
+    "max_line_width": 100,
+    "max_func_lines": 40
+  },
+  "scan": {
+    "roots": [
+      "src",
+      "tools",
+      "tests",
+      "detprof",
+      "scripts"
+    ],
+    "ext": [
+      ".cpp",
+      ".hpp",
+      ".py",
+      ".sh"
+    ],
+    "exclude": [
+      "third_party",
+      "build",
+      "dist",
+      "detprof/reports",
+      ".git"
+    ]
+  },
+  "arch": {
+    "no_raylib_roots": [
+      "src/core",
+      "src/physics",
+      "tools"
+    ],
+    "raylib_allowed": [
+      "src/render",
+      "src/audio/audio_out.cpp",
+      "src/app.hpp",
+      "src/app_init.cpp",
+      "src/app_input.cpp",
+      "src/app_update.cpp",
+      "src/app_draw.cpp",
+      "src/app_scenario.cpp",
+      "src/main.cpp"
+    ],
+    "forbidden_assets": [
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".bmp",
+      ".gif",
+      ".wav",
+      ".ogg",
+      ".mp3",
+      ".ttf",
+      ".otf",
+      ".glsl",
+      ".vert",
+      ".frag"
+    ],
+    "asset_exclude": [
+      "third_party",
+      "build",
+      "dist",
+      "detprof/reports",
+      ".git"
+    ],
+    "core_banned": [
+      "rand(",
+      "std::rand",
+      "<random>",
+      "time(",
+      "<ctime>",
+      "system_clock",
+      "#include <raylib.h>",
+      "#include \"raylib.h\""
+    ],
+    "color_literals_except": [
+      "src/render/palette.hpp",
+      "src/render/gfx.hpp"
+    ]
+  },
+  "build": {
+    "out_linux": "build/linux",
+    "targets": [
+      "corecli",
+      "game"
+    ],
+    "windows_cmd": "bash scripts/build.sh windows"
+  },
+  "tests": {
+    "cmd": "python -m pytest -q tests",
+    "corecli": "build/linux/corecli"
+  },
+  "previews": {
+    "runner": "xvfb-run -a -s \"-screen 0 1280x720x24\"",
+    "binary": "build/linux/game",
+    "shots_dir": "detprof/reports/previews",
+    "expect_size": [
+      640,
+      360
+    ],
+    "scenarios": [
+      "shot_glade",
+      "shot_chop",
+      "shot_fall",
+      "shot_inventory",
+      "shot_workbench",
+      "shot_night"
+    ],
+    "files": {
+      "shot_glade": "preview_01_glade.png",
+      "shot_chop": "preview_02_chop.png",
+      "shot_fall": "preview_03_fall_logs.png",
+      "shot_inventory": "preview_04_inventory_doll.png",
+      "shot_workbench": "preview_05_workbench_craft.png",
+      "shot_night": "preview_06_night.png"
+    }
+  },
+  "reports": {
+    "dir": "detprof/reports",
+    "last": "last_run.json",
+    "summary": "summary.txt"
+  }
+}

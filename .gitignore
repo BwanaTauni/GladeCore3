@@ -1,0 +1,11 @@
+# Сборочные артефакты и внешние библиотеки (не входят в поставку исходников)
+build/
+dist/*
+!dist/windows/
+saves/
+__pycache__/
+*.pyc
+.pytest_cache/
+detprof/reports/backup/
+detprof/reports/wave.json
+detprof/reports/heat_history.tsv

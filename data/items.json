@@ -1,0 +1,29 @@
+{
+ "items": [
+  {"id": "bare_hands", "name": "ГОЛЫЕ РУКИ", "kind": "fists", "hidden": true,
+   "max_stack": 1, "mods": {}, "visual": {"shape": "fists"}},
+  {"id": "wood_log", "name": "БРЕВНО", "kind": "resource", "max_stack": 50,
+   "mods": {}, "visual": {"shape": "log"}},
+  {"id": "wooden_axe", "name": "ДЕРЕВЯННЫЙ ТОПОР", "kind": "tool",
+   "slots": ["hand_l", "hand_r"], "max_stack": 1,
+   "mods": {"tree_damage": 3, "chop_rate_pct": 60}, "visual": {"shape": "axe"}},
+  {"id": "wooden_helmet", "name": "ДЕРЕВЯННЫЙ ШЛЕМ", "kind": "equipment",
+   "slots": ["head"], "max_stack": 1, "mods": {"armor": 1},
+   "visual": {"shape": "helmet"}},
+  {"id": "bark_armor", "name": "КОРЬЯНАЯ БРОНЯ", "kind": "equipment",
+   "slots": ["chest"], "max_stack": 1, "mods": {"armor": 2, "max_hp": 20},
+   "visual": {"shape": "armor"}},
+  {"id": "work_gloves", "name": "РАБОЧИЕ ПЕРЧАТКИ", "kind": "equipment",
+   "slots": ["gloves"], "max_stack": 1, "mods": {"chop_rate_pct": 10},
+   "visual": {"shape": "gloves"}},
+  {"id": "wooden_boots", "name": "ДЕРЕВЯННЫЕ БАШМАКИ", "kind": "equipment",
+   "slots": ["feet"], "max_stack": 1, "mods": {"move_speed_pct": 10},
+   "visual": {"shape": "boots"}},
+  {"id": "copper_ring", "name": "МЕДНОЕ КОЛЬЦО", "kind": "equipment",
+   "slots": ["ring1", "ring2"], "max_stack": 1, "mods": {"move_speed_pct": 5},
+   "visual": {"shape": "ring"}},
+  {"id": "amber_amulet", "name": "ЯНТАРНЫЙ АМУЛЕТ", "kind": "equipment",
+   "slots": ["amulet"], "max_stack": 1, "mods": {"tree_damage_pct": 25},
+   "visual": {"shape": "amulet"}}
+ ]
+}
