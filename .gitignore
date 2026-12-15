@@ -6,7 +6,6 @@ saves/
 __pycache__/
 *.pyc
 .pytest_cache/
-detprof/reports/previews/
 detprof/reports/backup/
 detprof/reports/wave.json
 detprof/reports/heat_history.tsv

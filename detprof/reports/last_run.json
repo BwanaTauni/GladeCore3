@@ -1,0 +1,12 @@
+{
+ "ts": "2026-12-15 03:56:14",
+ "color": "GREEN",
+ "stages": [
+  "limits",
+  "build",
+  "tests",
+  "previews"
+ ],
+ "red": [],
+ "yellow": []
+}

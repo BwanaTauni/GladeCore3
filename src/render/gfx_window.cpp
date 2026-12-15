@@ -19,10 +19,13 @@ void setSoftMouse(float x, float y) { gfx_soft::setMousePos(x, y); }
 bool init(const char* title, int winW, int winH) {
   if (gSoft) return gfx_soft::init(title, winW, winH);
 #ifdef GLADE_WITH_RAYLIB
-  if (gfx_rl::init(title, winW, winH)) return true;
+  return gfx_rl::init(title, winW, winH);
+#else
+  (void)title;
+  (void)winW;
+  (void)winH;
+  return false;
 #endif
-  gSoft = true;
-  return gfx_soft::init(title, winW, winH);
 }
 
 void shutdown() {

@@ -65,7 +65,6 @@ int runScenario(App& a, const std::string& name);
 int runGame(App& a);
 
 // Вспомогательные действия (используются вводом и сценариями).
-void doChopSwing(App& a, const core::Command& cmd);
 void doUseStation(App& a);
 void doBuildAtCursor(App& a);
 void computeGhost(App& a);

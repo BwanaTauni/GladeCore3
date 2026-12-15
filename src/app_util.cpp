@@ -54,7 +54,6 @@ void syncFxFromEvents(App& a) {
 
 void updateUiState(App& a) {
   a.ui.time = a.playTime;
-  a.ui.invOpen = a.ui.invOpen;
   float mx = 0.f, my = 0.f;
   gfx::mousePos(mx, my);
   a.ui.mouseX = mx;
@@ -85,7 +84,6 @@ void computeGhost(App& a) {
   float snap = static_cast<float>(a.ses.tun.snap > 0 ? a.ses.tun.snap : 8);
   float wx = std::floor(a.aim.x / snap) * snap;
   float wy = std::floor(a.aim.y / snap) * snap;
-  wx -= std::fmod(wx, side) == 0.f ? 0.f : 0.f;
   a.ghostCorner = Vec2{wx, wy};
   bool ok = a.ses.world.insideBounds(a.ghostCorner, side);
   if (ok && a.ses.world.rectBlocked(a.ghostCorner, side, a.ses.player.pos,
@@ -100,9 +98,6 @@ void computeGhost(App& a) {
 
 void doBuildAtCursor(App& a) {
   computeGhost(a);
-  const core::ObjDef* def = a.ses.reg.object("workbench");
-  float side = (def && def->footprint > 0) ? static_cast<float>(def->footprint)
-                                           : 16.f;
   core::Status st = a.ses.placeAt("workbench", a.ghostCorner.x,
                                   a.ghostCorner.y);
   if (st.ok) {
@@ -113,7 +108,6 @@ void doBuildAtCursor(App& a) {
   } else {
     pushMsg(a, "ЗДЕСЬ СТРОИТЬ НЕЛЬЗЯ", 2.0f);
   }
-  (void)side;
 }
 
 void doUseStation(App& a) {

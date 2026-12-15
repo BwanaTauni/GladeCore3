@@ -1,0 +1,59 @@
+{
+ "shots": [
+  {
+   "scenario": "shot_glade",
+   "file": "preview_01_glade.png",
+   "size": [
+    640,
+    360
+   ],
+   "line": "SCENARIO_OK shot_glade file=/home/user/GladeCore3/detprof/reports/previews/preview_01_glade.png mean_luma=95.6"
+  },
+  {
+   "scenario": "shot_chop",
+   "file": "preview_02_chop.png",
+   "size": [
+    640,
+    360
+   ],
+   "line": "SCENARIO_OK shot_chop file=/home/user/GladeCore3/detprof/reports/previews/preview_02_chop.png mean_luma=95.2"
+  },
+  {
+   "scenario": "shot_fall",
+   "file": "preview_03_fall_logs.png",
+   "size": [
+    640,
+    360
+   ],
+   "line": "SCENARIO_OK shot_fall file=/home/user/GladeCore3/detprof/reports/previews/preview_03_fall_logs.png mean_luma=95.2"
+  },
+  {
+   "scenario": "shot_inventory",
+   "file": "preview_04_inventory_doll.png",
+   "size": [
+    640,
+    360
+   ],
+   "line": "SCENARIO_OK shot_inventory file=/home/user/GladeCore3/detprof/reports/previews/preview_04_inventory_doll.png mean_luma=58.8"
+  },
+  {
+   "scenario": "shot_workbench",
+   "file": "preview_05_workbench_craft.png",
+   "size": [
+    640,
+    360
+   ],
+   "line": "SCENARIO_OK shot_workbench file=/home/user/GladeCore3/detprof/reports/previews/preview_05_workbench_craft.png mean_luma=63.6"
+  },
+  {
+   "scenario": "shot_night",
+   "file": "preview_06_night.png",
+   "size": [
+    640,
+    360
+   ],
+   "line": "SCENARIO_OK shot_night file=/home/user/GladeCore3/detprof/reports/previews/preview_06_night.png mean_luma=37.1"
+  }
+ ],
+ "red": []
+}

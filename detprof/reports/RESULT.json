@@ -1,17 +1,17 @@
 {
   "cmd": "run",
-  "ts": "2026-12-14T19:59:49+00:00",
-  "seal_id": "DD0FC3DB - Unel - Epithal",
+  "ts": "2026-12-15T03:56:18+00:00",
+  "seal_id": "DAF21D70 - Heydieles - Rabisu",
   "gates": {
-    "G1": "fail",
+    "G1": "ok",
     "G2": "ok",
     "G3": "skip",
-    "G4": "skip",
+    "G4": "ok",
     "G5": "skip"
   },
-  "color": "RED",
+  "color": "YELLOW",
   "status": "OK",
   "next": "см. статусы рубежей в gates",
   "warnings": [],
-  "wall_ms": 238
+  "wall_ms": 344
 }

@@ -1,5 +1,6 @@
 // app_input.cpp — ввод игрока и интерфейса: клавиши, мышь, перетаскивание.
 #include <cmath>
+#include <filesystem>
 
 #include "app.hpp"
 
@@ -19,8 +20,10 @@ void endDrag(App& a) {
 void clickRecipe(App& a) {
   const core::RecipeDef& rr =
       a.ses.reg.recipes[static_cast<std::size_t>(a.ui.hoverRecipe)];
+  const core::ItemDef* def = a.ses.reg.item(rr.outId);
+  std::string nm = def ? def->name : rr.outId;
   core::Status st = a.ses.craftRecipe(rr.id, "workbench");
-  pushMsg(a, st.ok ? "ГОТОВО: " + rr.id : "НЕ ХВАТАЕТ МАТЕРИАЛОВ", 1.8f);
+  pushMsg(a, st.ok ? "СОЗДАНО: " + nm : "НЕ ХВАТАЕТ МАТЕРИАЛОВ", 1.8f);
 }
 
 void clickBag(App& a, int idx) {
@@ -126,6 +129,8 @@ void handleToggleKeys(App& a) {
 void handleInput(App& a, Command& cmd) {
   cmd = Command{};
   if (gfx::keyPressed(gfx::K_F5)) {
+    std::error_code ec;
+    std::filesystem::create_directories("saves", ec);
     core::Status st = a.ses.save("saves/quick.json");
     pushMsg(a, st.ok ? "ИГРА СОХРАНЕНА" : "НЕ УДАЛОСЬ СОХРАНИТЬ", 1.8f);
   }
@@ -148,6 +153,11 @@ void handleInput(App& a, Command& cmd) {
   cmd.mx = mx;
   cmd.my = my;
   if (a.buildMode) {
+    if (gfx::mousePressed(1)) {
+      a.buildMode = false;
+      pushMsg(a, "ПОСТРОЙКА ОТМЕНЕНА", 1.2f);
+      return;
+    }
     computeGhost(a);
     return;
   }

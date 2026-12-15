@@ -142,8 +142,6 @@ void drawWorkbench(const DrawCtx& c, const core::Entity& e) {
   gfx::rect(bx + 6, by - 16, 2, 3, pal::kLinen1);
   gfx::px(bx + 6, by - 17, pal::kAmber1);
   gfx::px(bx + 7, by - 17, pal::kAmber1);
-  (void)e;
-  (void)c;
 }
 
 void drawDrop(const DrawCtx& c, const core::Entity& e) {

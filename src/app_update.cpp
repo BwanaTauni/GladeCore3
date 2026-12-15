@@ -31,7 +31,6 @@ void stepPhysics(App& a, float dt) {
   fx.grass.update(dt, fx.wind, fx.time, a.ses.player.pos, extra);
   fx.sway.update(dt, 0.055f * std::sin(fx.time * 0.9f));
   fx.particles.update(dt, fx.wind);
-  fx.wind.update(0.f);
 }
 
 void handleEventFx(App& a) {
@@ -97,7 +96,6 @@ void update(App& a, const core::Command& cmd, float dt) {
   updateHover(a);
   if (a.buildMode) computeGhost(a);
   updateUiState(a);
-  if (a.ses.player.swinging) a.ses.player.hitFlash = 0.f;
 }
 
 int runGame(App& a) {
