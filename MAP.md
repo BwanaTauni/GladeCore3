@@ -1,4 +1,4 @@
-# MAP v3 | project=DetProf-stand | entry=- | loc=32/80
+# MAP v3 | project=DetProf-stand | entry=- | loc=34/80
 # legend: U=node E=edge A=asset | col2: *=под пломбой -=живой | col5: -> = без договорных стыков (техзона) | bud:- = бюджета нет
 U config detprof/config.py - 93 -> raid:off bud:- entry:no nb:seals,cli
 U seals detprof/seals.py - 200 -> raid:off bud:- entry:no nb:config,cli
@@ -30,3 +30,5 @@ U gtst detprof/glade_tests.py - 54 -> raid:off bud:- entry:no nb:gcfg
 U gprv detprof/glade_preview.py - 97 -> raid:off bud:- entry:no nb:gcfg
 U grpt detprof/glade_report.py - 59 -> raid:off bud:- entry:no nb:gcfg
 U gbench detprof/glade_bench.py - 80 -> raid:off bud:50 entry:yes nb:gcfg
+U arigh src/physics/actor_rig.hpp - 47 -> raid:off bud:- entry:no nb:-
+U arigc src/physics/actor_rig.cpp - 178 -> raid:off bud:- entry:no nb:-

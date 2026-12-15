@@ -5,6 +5,8 @@
 
 #include "../core/events.hpp"
 #include "../core/world.hpp"
+#include "../core/player.hpp"
+#include "actor_rig.hpp"
 #include "grass.hpp"
 #include "particles.hpp"
 #include "sway.hpp"
@@ -18,6 +20,7 @@ struct FxSystems {
   ParticleSystem particles;
   Sway sway;
   std::vector<CrushSource> crush;
+  ActorRig actor;
   float shake = 0.f;
   float shakeT = 0.f;
   float time = 0.f;
@@ -27,5 +30,7 @@ struct FxSystems {
 void onEvents(const core::EventQueue& q, const core::World& world,
               FxSystems& fx);
 void spawnAmbient(FxSystems& fx, float hour, float dt, core::Vec2 around);
+void stepActorFx(FxSystems& fx, const core::Player& pl, core::Vec2 aimWorld,
+                 float dt);
 
 }  // namespace phys // end

@@ -64,9 +64,10 @@ void onEvents(const core::EventQueue& q, const core::World& world,
     switch (r.type) {
       case Ev::CHOP_HIT:
         emitLeaves(fx, at, 5, rng);
-        emitChips(fx, at, 3, rng);
+        emitChips(fx, at, 5, rng);
         emitDust(fx, at, 2, rng, 3.f);
         fx.sway.impulse(r.id, 1.f, 0.35f);
+        fx.actor.applyHitRecoil(core::norm(at - fx.actor.pos), 1.0f);
         break;
       case Ev::TREE_FALL_START:
         fx.sway.impulse(r.id, 1.f, 0.5f);
@@ -96,6 +97,15 @@ void onEvents(const core::EventQueue& q, const core::World& world,
     }
     (void)world;
   }
+}
+
+void stepActorFx(FxSystems& fx, const core::Player& pl, Vec2 aimWorld,
+                 float dt) {
+  if (!fx.actor.init) fx.actor.reset(pl.pos);
+  fx.actor.update(dt, pl, aimWorld, fx.wind);
+  const ActorRig& r = fx.actor;
+  fx.crush.push_back(CrushSource{r.footL, 3.8f, r.plantedL ? 0.90f : 0.25f});
+  fx.crush.push_back(CrushSource{r.footR, 3.8f, r.plantedR ? 0.90f : 0.25f});
 }
 
 void spawnAmbient(FxSystems& fx, float hour, float dt, Vec2 around) {

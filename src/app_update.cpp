@@ -27,6 +27,7 @@ void stepPhysics(App& a, float dt) {
   fx.time += dt;
   fx.wind.update(dt);
   decayCrush(fx, dt);
+  phys::stepActorFx(fx, a.ses.player, aimWorld(a), dt);
   std::vector<phys::CrushSource> extra = fx.crush;
   fx.grass.update(dt, fx.wind, fx.time, a.ses.player.pos, extra);
   fx.sway.update(dt, 0.055f * std::sin(fx.time * 0.9f));
