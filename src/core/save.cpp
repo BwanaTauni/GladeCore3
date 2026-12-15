@@ -103,4 +103,12 @@ Status saveSession(const GameSession& s, const std::string& path) {
   return Status::Ok();
 }
 
+Status GameSession::save(const std::string& path) {
+  return saveSession(*this, path);
+}
+
+Status GameSession::load(const std::string& path) {
+  return loadSession(*this, path);
+}
+
 }  // namespace core end
