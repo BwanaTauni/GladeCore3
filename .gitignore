@@ -1,7 +1,7 @@
 # Сборочные артефакты и внешние библиотеки (не входят в поставку исходников)
 build/
-dist/
-third_party/
+dist/*
+!dist/windows/
 saves/
 __pycache__/
 *.pyc

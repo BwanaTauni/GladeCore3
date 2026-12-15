@@ -1,0 +1,13 @@
+{
+ "slots": [
+  {"id": "head", "name": "ШЛЕМ"},
+  {"id": "chest", "name": "БРОНЯ"},
+  {"id": "gloves", "name": "ПЕРЧАТКИ"},
+  {"id": "feet", "name": "БОТИНКИ"},
+  {"id": "ring1", "name": "КОЛЬЦО I"},
+  {"id": "ring2", "name": "КОЛЬЦО II"},
+  {"id": "amulet", "name": "АМУЛЕТ"},
+  {"id": "hand_l", "name": "ЛЕВАЯ РУКА"},
+  {"id": "hand_r", "name": "ПРАВАЯ РУКА"}
+ ]
+}
