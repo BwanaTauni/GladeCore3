@@ -1,4 +1,4 @@
-# MAP v3 | project=DetProf-stand | entry=- | loc=41/80
+# MAP v3 | project=DetProf-stand | entry=- | loc=44/80
 # legend: U=node E=edge A=asset | col2: *=под пломбой -=живой | col5: -> = без договорных стыков (техзона) | bud:- = бюджета нет
 U config detprof/config.py - 93 -> raid:off bud:- entry:no nb:seals,cli
 U seals detprof/seals.py - 200 -> raid:off bud:- entry:no nb:config,cli
@@ -36,6 +36,9 @@ U ashade src/render/actor_shade.hpp - 24 -> raid:off bud:- entry:no nb:-
 U ashadec src/render/actor_shade.cpp - 104 -> raid:off bud:- entry:no nb:-
 E ashadec ashade 1 # свет фигуры: реализация -> заголовок
 U adraw src/render/actor_draw.hpp - 10 -> raid:off bud:- entry:no nb:-
-U adrawc src/render/actor_draw.cpp - 246 -> raid:off bud:- entry:no nb:-
+U adrawc src/render/actor_draw.cpp - 114 -> raid:off bud:- entry:no nb:-
 E adrawc adraw 1 # фигура по скелету: реализация -> заголовок
 E adrawc ashade 1 # свет фигуры: отрисовка -> расчёт света
+U aatom src/physics/actor_atoms.hpp - 44 -> raid:off bud:- entry:no nb:-
+U aatomc src/physics/actor_atoms.cpp - 235 -> raid:off bud:- entry:no nb:-
+E aatomc aatom 1 # облако атомов: реализация -> заголовок

@@ -52,6 +52,21 @@ void emitSparks(FxSystems& fx, Vec2 at, int n, core::Rng& rng) {
   }
 }
 
+// Синхронизация облака атомов: пересборка при смене снаряжения и первом шаге.
+void syncActorAtoms(FxSystems& fx, const core::Equipment& eq) {
+  const ActorRig& r = fx.actor;
+  const core::ItemDef* tool = nullptr;
+  (void)tool;
+  bool armor = !eq.slots[core::EQ_CHEST].empty();
+  bool helmet = !eq.slots[core::EQ_HEAD].empty();
+  bool axe = eq.toolInHands() == "wooden_axe";
+  std::uint8_t g = static_cast<std::uint8_t>((armor ? 1 : 0) |
+                                             (helmet ? 2 : 0) |
+                                             (axe ? 4 : 0));
+  if (!fx.atoms.init || fx.atoms.gear != g)
+    fx.atoms.rebuild(r, armor, helmet, axe);
+}
+
 }  // namespace
 
 void onEvents(const core::EventQueue& q, const core::World& world,
@@ -68,6 +83,7 @@ void onEvents(const core::EventQueue& q, const core::World& world,
         emitDust(fx, at, 2, rng, 3.f);
         fx.sway.impulse(r.id, 1.f, 0.35f);
         fx.actor.applyHitRecoil(core::norm(at - fx.actor.pos), 1.0f);
+        fx.atoms.shatterImpulse(at, core::norm(fx.actor.pos - at), 55.0f);
         break;
       case Ev::TREE_FALL_START:
         fx.sway.impulse(r.id, 1.f, 0.5f);
@@ -100,10 +116,12 @@ void onEvents(const core::EventQueue& q, const core::World& world,
 }
 
 void stepActorFx(FxSystems& fx, const core::Player& pl, Vec2 aimWorld,
-                 float dt) {
+                 float dt, const core::Equipment& eq) {
   if (!fx.actor.init) fx.actor.reset(pl.pos);
   fx.actor.update(dt, pl, aimWorld, fx.wind);
   const ActorRig& r = fx.actor;
+  syncActorAtoms(fx, eq);
+  fx.atoms.update(dt, r, fx.wind, fx.time, pl.swinging);
   fx.crush.push_back(CrushSource{r.footL, 3.8f, r.plantedL ? 0.90f : 0.25f});
   fx.crush.push_back(CrushSource{r.footR, 3.8f, r.plantedR ? 0.90f : 0.25f});
 }
