@@ -30,12 +30,12 @@ U gtst detprof/glade_tests.py - 54 -> raid:off bud:- entry:no nb:gcfg
 U gprv detprof/glade_preview.py - 97 -> raid:off bud:- entry:no nb:gcfg
 U grpt detprof/glade_report.py - 59 -> raid:off bud:- entry:no nb:gcfg
 U gbench detprof/glade_bench.py - 80 -> raid:off bud:50 entry:yes nb:gcfg
-U arigh src/physics/actor_rig.hpp - 47 -> raid:off bud:- entry:no nb:-
-U arigc src/physics/actor_rig.cpp - 178 -> raid:off bud:- entry:no nb:-
-U ashade src/render/actor_shade.hpp - 23 -> raid:off bud:- entry:no nb:-
-U ashadec src/render/actor_shade.cpp - 88 -> raid:off bud:- entry:no nb:-
+U arigh src/physics/actor_rig.hpp - 49 -> raid:off bud:- entry:no nb:-
+U arigc src/physics/actor_rig.cpp - 227 -> raid:off bud:- entry:no nb:-
+U ashade src/render/actor_shade.hpp - 24 -> raid:off bud:- entry:no nb:-
+U ashadec src/render/actor_shade.cpp - 104 -> raid:off bud:- entry:no nb:-
 E ashadec ashade 1 # свет фигуры: реализация -> заголовок
 U adraw src/render/actor_draw.hpp - 10 -> raid:off bud:- entry:no nb:-
-U adrawc src/render/actor_draw.cpp - 171 -> raid:off bud:- entry:no nb:-
+U adrawc src/render/actor_draw.cpp - 246 -> raid:off bud:- entry:no nb:-
 E adrawc adraw 1 # фигура по скелету: реализация -> заголовок
 E adrawc ashade 1 # свет фигуры: отрисовка -> расчёт света

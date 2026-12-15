@@ -1,5 +1,5 @@
 #pragma once
-// actor_rig.hpp — процедурный скелет персонажа: наклон, походка, замах, шарф.
+// actor_rig.hpp — процедурный скелет героя (~50 px): наклон, походка, руки, шарф.
 #include "../core/math2d.hpp"
 #include "../core/player.hpp"
 #include "wind.hpp"
@@ -25,6 +25,8 @@ struct ActorRig {
   float footLiftR = 0.f;
   bool plantedL = false;
   bool plantedR = false;
+  core::Vec2 elbowL{0.f, 0.f};
+  core::Vec2 elbowR{0.f, 0.f};
   core::Vec2 handL{0.f, 0.f};
   core::Vec2 handR{0.f, 0.f};
   float swingAngle = 0.f;
@@ -35,7 +37,7 @@ struct ActorRig {
   core::Vec2 scarfVel[kScarfSegs];
   bool init = false;
 
-  // Сброс в стартовую точку: стопка шарфа вытянута вдоль {0, 1.8}.
+  // Сброс в стартовую точку: шарф лежит от воротника вдоль {0, 1.8}.
   void reset(core::Vec2 startPos);
   // Шаг скелета: dt зажимается в [0.0001; 0.05], пружины наклона/дыхания.
   void update(float dt, const core::Player& pl, core::Vec2 aimWorld,

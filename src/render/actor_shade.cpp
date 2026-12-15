@@ -44,6 +44,31 @@ void findLamp(const core::GameSession& ses, float night, float& glow,
   if (core::len(toLamp) > 1e-4f) warmDir = toLamp;
 }
 
+// Полосы света и тени по осям ключевого света; band — толщина полосы.
+void edgeBands(int x, int y, int w, int h, Col hiC, Col shC, int band,
+               int kx, int ky) {
+  if (ky <= 0) gfx::rect(x, y, w, band, hiC);
+  else gfx::rect(x, y + h - band, w, band, hiC);
+  if (kx > 0) gfx::rect(x, y, band, h, hiC);
+  else gfx::rect(x + w - band, y, band, h, hiC);
+  if (ky <= 0) gfx::rect(x, y + h - band, w, band, shC);
+  else gfx::rect(x, y, w, band, shC);
+  if (kx > 0) gfx::rect(x + w - band, y, band, h, shC);
+  else gfx::rect(x, y, band, h, shC);
+}
+
+// Тёплый ободок лампы на сторонах, обращённых к верстаку.
+void warmRim(int x, int y, int w, int h, const ActorLight& lt) {
+  if (lt.warmGlow <= 0.12f) return;
+  Col rim = gfx::fade(pal::kLampWarm, 0.45f * lt.warmGlow);
+  int wx = lt.warmDir.x >= 0.f ? 1 : -1;
+  int wy = lt.warmDir.y >= 0.f ? 1 : -1;
+  if (wy > 0) gfx::rect(x, y + h - 1, w, 1, rim);
+  else gfx::rect(x, y, w, 1, rim);
+  if (wx > 0) gfx::rect(x + w - 1, y, 1, h, rim);
+  else gfx::rect(x, y, 1, h, rim);
+}
+
 }  // namespace
 
 ActorLight computeActorLight(const DrawCtx& c) {
@@ -58,31 +83,22 @@ ActorLight computeActorLight(const DrawCtx& c) {
 }
 
 void shadedRect(int x, int y, int w, int h, Col base, Col hi, Col sh,
-                const ActorLight& lt) {
+                const ActorLight& lt, bool outline) {
   if (w <= 0 || h <= 0) return;
+  if (outline) gfx::rect(x - 1, y - 1, w + 2, h + 2, pal::kInk);
   gfx::rect(x, y, w, h, base);
   int kx = lt.keyDir.x >= 0.f ? 1 : -1;
   int ky = lt.keyDir.y >= 0.f ? 1 : -1;
   float k = 0.35f + 0.65f * core::clampf(lt.keyStrength, 0.f, 1.f);
   Col hiC = gfx::fade(hi, k);
   Col shC = gfx::fade(sh, k);
-  if (ky <= 0) gfx::rect(x, y, w, 1, hiC);
-  else gfx::rect(x, y + h - 1, w, 1, hiC);
-  if (kx > 0) gfx::rect(x, y, 1, h, hiC);
-  else gfx::rect(x + w - 1, y, 1, h, hiC);
-  if (ky <= 0) gfx::rect(x, y + h - 1, w, 1, shC);
-  else gfx::rect(x, y, w, 1, shC);
-  if (kx > 0) gfx::rect(x + w - 1, y, 1, h, shC);
-  else gfx::rect(x, y, 1, h, shC);
-  if (lt.warmGlow > 0.12f) {
-    Col rim = gfx::fade(pal::kLampWarm, 0.45f * lt.warmGlow);
-    int wx = lt.warmDir.x >= 0.f ? 1 : -1;
-    int wy = lt.warmDir.y >= 0.f ? 1 : -1;
-    if (wy > 0) gfx::rect(x, y + h - 1, w, 1, rim);
-    else gfx::rect(x, y, w, 1, rim);
-    if (wx > 0) gfx::rect(x + w - 1, y, 1, h, rim);
-    else gfx::rect(x, y, 1, h, rim);
+  int band = (w >= 10 || h >= 10) ? 2 : 1;
+  if (outline) {  // внутрь контура: полоса света 1-2 px, тень 1 px
+    edgeBands(x, y, w, h, hiC, shC, band, kx, ky);
+  } else {
+    edgeBands(x, y, w, h, hiC, shC, 1, kx, ky);
   }
+  warmRim(x, y, w, h, lt);
 }
 
 }  // namespace rnd end
