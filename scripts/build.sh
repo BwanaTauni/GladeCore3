@@ -30,6 +30,7 @@ build_game_linux() {
     src/render/gfx_window.cpp src/render/font.cpp src/render/proc_shapes.cpp \
     src/render/sky.cpp src/render/camera.cpp src/render/world_ground.cpp \
     src/render/world_objects.cpp src/render/world_actors.cpp \
+    src/render/actor_*.cpp \
     src/render/world_scene.cpp src/render/ui_panel.cpp src/render/ui_draw.cpp \
     src/render/ui_inv.cpp src/render/ui_craft.cpp src/render/ui_drag.cpp \
     src/render/ui_frame.cpp src/physics/*.cpp src/audio/audio_out.cpp \
