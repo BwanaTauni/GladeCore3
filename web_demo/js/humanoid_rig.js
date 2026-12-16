@@ -15,6 +15,7 @@
   const BONE_COUNT = 16;
   const kStrikeDur = 0.46, kDashDur = 0.34, kDashVel = 1350.0;
   const kLungeDrag = 9.0, kKnockGravity = 1500.0;
+  const kJoltDur = 0.04, kArcSparks = 24;
 
   class HumanoidRig {
     constructor() {
@@ -28,12 +29,14 @@
       this.runSpeed = 190.0; this.runMinX = 70.0; this.runMaxX = 400.0;
       this.boundMinX = 30.0; this.boundMaxX = 560.0;
       this.strikeU = 0; this.strikeArc = 0; this.strikeHit = false;
-      this.comboIndex = 0; this.comboQueue = 0; this.stepL = false; this.stepR = false;
-      this.plantedL = false; this.plantedR = false; this.hitFired = false;
-      this.settledT = 0;
+      this.comboIndex = 0; this.comboQueue = 0;
+      this.stepL = this.stepR = this.plantedL = this.plantedR = false;
+      this.hitFired = false; this.settledT = 0; this.hitJolt = 0; this.slashEmit = 0;
+      this.arcPrevValid = false; this.arcPrevHand = { x: 0, y: 0 };
       this.tail = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
       this.bones = [];
-      for (let i = 0; i < BONE_COUNT; ++i) this.bones.push({ pos: { x: 0, y: 0 }, angle: 0 });
+      for (let i = 0; i < BONE_COUNT; ++i)
+        this.bones.push({ pos: { x: 0, y: 0 }, angle: 0 });
       this.reset({ x: 140, y: 0 });
     }
 
@@ -44,10 +47,10 @@
       this.knockVel = { x: 0, y: 0 }; this.knockSpin = 0;
       this.strikeU = 0; this.strikeArc = 0; this.strikeHit = false;
       this.comboIndex = 0; this.comboQueue = 0;
-      this.dashU = 0; this.lungeVel = 0; this.knockU = 0; this.knockTotal = 0;
-      this.stepL = false; this.stepR = false;
-      this.plantedL = false; this.plantedR = false;
-      this.hitFired = false; this.settledT = 0;
+      this.dashU = 0; this.lungeVel = 0; this.knockTotal = this.knockU = 0;
+      this.stepL = false; this.stepR = false; this.plantedL = this.plantedR = false;
+      this.hitFired = false; this.settledT = 0; this.hitJolt = 0;
+      this.slashEmit = 0; this.arcPrevValid = false;
       P().worldJoint(this, L().keyToPose(L().evalIdlePose(0)));
       for (let i = 0; i < 4; ++i)
         this.tail[i] = { x: this.pos.x - (9.0 + kTailSeg * i) * this.scale,
@@ -63,12 +66,13 @@
       if (s === RIG.STRIKE) {
         if (prev !== RIG.STRIKE) this.comboIndex = 0;
         this.strikeU = 0; this.strikeArc = 0;
+        this.slashEmit = 0; this.arcPrevValid = false;
       }
       if (s === RIG.DASH) this.dashU = 0;
       if (s !== RIG.RUN) this.vel = { x: 0, y: 0 };
       if (s !== RIG.KNOCKBACK) {
-        this.bodyAngle = 0;
-        this.knockVel = { x: 0, y: 0 }; this.knockSpin = 0; this.settledT = 0;
+        this.bodyAngle = 0; this.knockSpin = 0; this.settledT = 0;
+        this.knockVel = { x: 0, y: 0 };
       }
     }
 
@@ -90,15 +94,13 @@
       if (m.len(d) < 0.5) d = { x: 0, y: -1 };
       this.state = RIG.KNOCKBACK; this.stateT = 0;
       this.hitFired = true; this.strikeHit = false;
-      this.comboQueue = 0; this.lungeVel = 0;
-      this.vel = { x: 0, y: 0 };
+      this.comboQueue = 0; this.lungeVel = 0; this.vel = { x: 0, y: 0 };
       this.knockVel = { x: d.x * force, y: d.y * force - force * 0.85 };
       const spin = m.clampd(force * 0.0045, 0.8, 6.5);
       this.knockSpin = d.x >= 0 ? spin : -spin;
       if (Math.abs(d.x) < 0.15) this.knockSpin = spin * this.face;
       this.pos.y = Math.min(this.pos.y, -1.0);
-      this.settledT = 0;
-      this.knockU = 0;
+      this.settledT = 0; this.knockU = 0;
       const vy = Math.abs(this.knockVel.y);
       this.knockTotal = m.clampd(vy / kKnockGravity * 1.6 + 0.85, 1.1, 3.2);
     }
@@ -109,17 +111,28 @@
       this.stateT += dt; this.idleT += dt;
       this.stepL = false; this.stepR = false; this.strikeHit = false;
       if (this.state !== RIG.STRIKE && this.state !== RIG.DASH) this.lungeVel = 0;
-      let p;
+      let p = L().keyToPose(L().evalIdlePose(this.idleT));
       if (this.state === RIG.RUN) p = this.stepRun(dt);
       else if (this.state === RIG.STRIKE) p = this.stepStrike(dt);
       else if (this.state === RIG.DASH) p = this.stepDash(dt);
       else if (this.state === RIG.KNOCKBACK) p = this.stepKnock(dt, time);
-      else p = L().keyToPose(L().evalIdlePose(this.idleT));
       P().worldJoint(this, p);
+      this.applyJolt(dt);
       P().rotateBody(this);
       stepTail(this, wind, dt, time);
       P().fillBones(this);
       P().detectSteps(this);
+    }
+
+    // Микро-отдача кисти и плеча за 40 мс: ноги при этом на земле.
+    applyJolt(dt) {
+      if (this.hitJolt <= 0) return;
+      const m = M(), k = (this.hitJolt / kJoltDur) * this.scale;
+      const off = { x: -this.face * 5.5 * k, y: 1.5 * k };
+      this.shoulderR = m.add(this.shoulderR, off);
+      this.elbowR = m.add(this.elbowR, m.mul(off, 0.85));
+      this.handR = m.add(this.handR, m.mul(off, 0.85));
+      this.hitJolt = Math.max(0, this.hitJolt - dt);
     }
 
     stepRun(dt) {
@@ -136,27 +149,23 @@
       this.strikeU = m.clampd(this.stateT / kStrikeDur, 0, 1);
       const k = L().evalComboPose(this.comboIndex, this.strikeU);
       this.strikeArc = k.weaponArc;
-      if (this.comboIndex === 0 && this.strikeU < 0.62) this.lungeVel += 1400.0 * dt;
-      if (this.comboIndex === 1 && this.strikeU >= 0.30 && this.strikeU < 0.52)
-        this.lungeVel += 700.0 * dt;
-      if (this.comboIndex === 2 && this.strikeU >= 0.45 && this.strikeU < 0.62)
-        this.lungeVel += 2600.0 * dt;
+      // Выпад: взрывное окно 0.22..0.38 — передняя нога втыкается, задняя толкает.
+      if (this.strikeU >= 0.22 && this.strikeU < 0.38)
+        this.lungeVel += (this.comboIndex === 2 ? 5200.0 : 2600.0) * dt;
       this.lungeVel *= Math.exp(-kLungeDrag * dt);
       this.pos.x += this.face * this.lungeVel * dt;
       this.pos.x = m.clampd(this.pos.x, this.boundMinX, this.boundMaxX);
-      const hitAt = this.comboIndex === 2 ? 0.52 : 0.40;
-      if (!this.hitFired && this.strikeU >= hitAt) {
-        this.hitFired = true; this.strikeHit = true;
+      if (!this.hitFired && this.strikeU >= 0.38) {
+        this.hitFired = true; this.strikeHit = true; this.hitJolt = kJoltDur;
       }
       if (this.strikeU >= 1.0) {
         if (this.comboQueue > 0 && this.comboIndex < 2) {
           this.comboQueue = 0; this.comboIndex += 1;
-          this.stateT = 0; this.strikeU = 0;
-          this.hitFired = false; this.strikeHit = false; this.strikeArc = 0;
-        } else {
-          this.comboQueue = 0; this.comboIndex = 0;
-          this.setState(RIG.IDLE);
-        }
+          this.stateT = 0; this.strikeU = 0; this.strikeArc = 0;
+          this.hitFired = false; this.strikeHit = false;
+          this.slashEmit = 0; this.arcPrevValid = false;
+        } else { this.comboQueue = 0; this.comboIndex = 0;
+          this.setState(RIG.IDLE); }
       }
       return L().keyToPose(k);
     }
@@ -165,8 +174,8 @@
       const m = M();
       this.dashU = m.clampd(this.stateT / kDashDur, 0, 1);
       const v = kDashVel * (1.0 - this.dashU) * (1.0 - this.dashU);
-      this.pos.x = m.clampd(this.pos.x + this.face * v * dt,
-        this.boundMinX, this.boundMaxX);
+      this.pos.x = m.clampd(this.pos.x + this.face * v * dt, this.boundMinX,
+        this.boundMaxX);
       this.vel = { x: this.face * v, y: 0 };
       if (this.dashU >= 1.0) { this.setState(RIG.IDLE); this.face = 1.0; }
       return L().keyToPose(L().evalDashPose(this.dashU));
@@ -203,9 +212,8 @@
         this.settledT = 0;
       }
       if (this.settledT > 0.5 && Math.abs(this.bodyAngle) < 0.08) {
-        this.bodyAngle = 0; this.knockVel = { x: 0, y: 0 }; this.knockSpin = 0;
-        this.knockU = 1.0;
-        this.setState(RIG.IDLE);
+        this.bodyAngle = 0; this.knockSpin = 0; this.knockU = 1.0;
+        this.knockVel = { x: 0, y: 0 }; this.setState(RIG.IDLE);
       }
       const k = L().evalKnockbackPose(this.knockU, ground);
       k.pelvisOffset = { x: k.pelvisOffset.x + Math.sin(time * 9.0) * 3.0,

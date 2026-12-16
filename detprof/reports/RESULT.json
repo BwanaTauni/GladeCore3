@@ -1,6 +1,6 @@
 {
   "cmd": "run",
-  "ts": "2026-12-16T07:14:06+00:00",
+  "ts": "2026-12-16T13:05:02+00:00",
   "seal_id": "DAF21D70 - Heydieles - Rabisu",
   "gates": {
     "G1": "ok",
@@ -13,5 +13,5 @@
   "status": "OK",
   "next": "см. статусы рубежей в gates",
   "warnings": [],
-  "wall_ms": 235
+  "wall_ms": 304
 }

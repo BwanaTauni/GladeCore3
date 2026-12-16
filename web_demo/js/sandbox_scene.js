@@ -216,8 +216,10 @@
       this.updateWind(dt);
       this.updateCamera(dt);
       this.hero.update(dt, this.wind, this.time);
+      this.hero.emitSlashArc(this.atoms);
       if (this.hero.state !== R().KNOCKBACK)
-        this.hero.pos.x = Math.min(this.hero.pos.x, this.monster.pos.x - kStopGap * this.hero.scale);
+        this.hero.pos.x = Math.min(this.hero.pos.x,
+          this.monster.pos.x - kStopGap * this.hero.scale);
       this.handleSteps();
       this.handleDashContact();
       this.handleStrike();

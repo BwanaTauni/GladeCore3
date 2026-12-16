@@ -35,6 +35,7 @@ struct Atom {
   double phase = 0.0;     // фаза шума и мерцания
   double stun = 0.0;      // с >0 пружина ослаблена: атом летит и собирается
   bool active = false;
+  bool oneShot = false;    // угас -> погаснуть навсегда (искры взмаха)
   double baseSize = 2.0;   // размер из материала до затухания
   double baseAlpha = 1.0;  // прозрачность из материала до затухания
 };

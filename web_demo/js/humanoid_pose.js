@@ -17,7 +17,6 @@
   };
   const BONE_COUNT = 16;
 
-  function smooth01(t) { t = M().clampd(t, 0, 1); return t * t * (3 - 2 * t); }
   function armPoint(ang, reach) {
     return { x: Math.cos(ang) * reach, y: Math.sin(ang) * reach };
   }
@@ -44,76 +43,17 @@
     return { x: sh.x + d.x * 0.5 - n.y * b, y: sh.y + d.y * 0.5 + n.x * b };
   }
 
-  function poseIdle(t) {
-    const br = Math.sin(t * 1.9);
-    const sw = Math.sin(t * 1.13);
-    const hip = { x: 1.6 * sw, y: -(kHipH - 4.0) + 1.0 * br };
-    const chest = { x: hip.x + 1.2 + 0.8 * sw, y: hip.y - kSpine + 0.8 * br };
-    const neck = { x: chest.x + 0.8, y: chest.y - kNeck };
-    const head = { x: neck.x + 1.0 + 0.6 * Math.sin(t * 1.13 + 1.0),
-                   y: neck.y - kHeadUp - 0.6 * br };
-    return {
-      hip, chest, neck, head,
-      footL: { x: -10.0 - 0.8 * sw, y: 0 },
-      footR: { x: 9.0 + 0.6 * sw, y: 0 },
-      handL: armPoint(1.32 + 0.08 * Math.sin(t * 1.6 + 0.5), 54.0),
-      handR: armPoint(1.28 + 0.09 * Math.sin(t * 1.6 + 2.1), 54.0)
-    };
-  }
+  // Стойка, бег и удар — тонкие обёртки над PoseLib: один источник истины
+  // по стойке (широкая база, наклон только вперёд; зеркало C++).
+  function poseIdle(t) { return G.PoseLib.keyToPose(G.PoseLib.evalIdlePose(t)); }
 
-  function poseRun(g) {
-    const s = Math.sin(g);
-    const bob = 4.0 * Math.abs(s);
-    const hip = { x: 0, y: -(kHipH - 9.0) - bob };
-    const chest = { x: 13.0, y: hip.y - kSpine + 1.0 };
-    const neck = { x: chest.x + 3.0, y: chest.y - kNeck + 1.0 };
-    const head = { x: neck.x + 2.5, y: neck.y - kHeadUp };
-    return {
-      hip, chest, neck, head,
-      footL: { x: Math.sin(g + Math.PI) * 44.0,
-               y: -Math.max(0, Math.cos(g + Math.PI)) * 22.0 },
-      footR: { x: Math.sin(g) * 44.0, y: -Math.max(0, Math.cos(g)) * 22.0 },
-      handL: armPoint(1.45 - 0.55 * s, 48.0),
-      handR: armPoint(1.45 + 0.55 * s, 48.0)
-    };
-  }
+  function poseRun(g) { return G.PoseLib.keyToPose(G.PoseLib.evalRunPose(g)); }
 
-  // Удар: замах -> косой взмах -> откат; arc — доля дуги 0..1.
   function poseStrike(u) {
-    const m = M();
-    let ang = 1.30, leanx = 2.0, crouch = 0.0, reach = 54.0, arc = 0.0;
-    if (u < 0.32) {
-      const k = smooth01(u / 0.32);
-      ang = m.lerpd(1.30, -2.05, k);
-      leanx = m.lerpd(2.0, -4.0, k);
-      crouch = 5.0 * k;
-      reach = m.lerpd(54.0, 50.0, k);
-    } else if (u < 0.55) {
-      const k = smooth01((u - 0.32) / 0.23);
-      ang = m.lerpd(-2.05, 0.62, k);
-      leanx = m.lerpd(-4.0, 14.0, k);
-      crouch = m.lerpd(5.0, -2.0, k);
-      reach = m.lerpd(50.0, 64.0, k);
-      arc = k;
-    } else {
-      const k = smooth01((u - 0.55) / 0.45);
-      ang = m.lerpd(0.62, 1.30, k);
-      leanx = m.lerpd(14.0, 2.0, k);
-      crouch = m.lerpd(-2.0, 0.0, k);
-      reach = m.lerpd(64.0, 54.0, k);
-    }
-    const hip = { x: -0.25 * leanx, y: -(kHipH - 4.0) + 0.6 * crouch };
-    const chest = { x: hip.x + leanx, y: hip.y - kSpine };
-    const neck = { x: chest.x + 0.5 + 0.15 * leanx, y: chest.y - kNeck };
-    const head = { x: neck.x + 0.8 + 0.25 * leanx, y: neck.y - kHeadUp };
-    const step = Math.max(0, leanx);
-    return {
-      hip, chest, neck, head, arc,
-      footR: { x: 12.0 + 0.5 * step, y: 0 },
-      footL: { x: -11.0 - 0.2 * step, y: 0 },
-      handL: armPoint(0.95 - 0.4 * (step / 14.0), 44.0),
-      handR: armPoint(ang, reach)
-    };
+    const k = G.PoseLib.evalComboPose(0, u);
+    const p = G.PoseLib.keyToPose(k);
+    p.arc = k.weaponArc;
+    return p;
   }
 
   function poseTumble(t) {

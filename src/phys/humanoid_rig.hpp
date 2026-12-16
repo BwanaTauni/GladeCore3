@@ -54,6 +54,10 @@ struct HumanoidRig {
   bool plantedR = false;
   bool hitFired = false;
   double settledT = 0.0;       // время затухания после отбрасывания
+  double hitJolt = 0.0;        // микро-отдача кисти при попадании, с (0.04)
+  double slashEmit = 0.0;      // счётчик искр гребня взмаха (0..24)
+  Vec2 arcPrevHand{0.0, 0.0};  // прошлая точка кисти для ленты взмаха
+  bool arcPrevValid = false;
 
   // Суставы в мировых единицах (после масштаба и поворота).
   Vec2 pelvis, chest, neck, head, headTip;
@@ -69,6 +73,8 @@ struct HumanoidRig {
   void requestStrike();
   // Рывок: низкий бросок вперёд с выпадом.
   void startDash();
+  // Гребень взмаха: искры-энергия вдоль дуги клинка в окне 0.22..0.38.
+  void emitSlashArc(AtomWorld& world);
   void update(double dt, const Wind& wind, double time);
   void buildAtoms(AtomWorld& world, Rng& rng);
 };

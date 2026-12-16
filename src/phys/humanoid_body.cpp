@@ -178,4 +178,39 @@ void buildHumanoidAtoms(AtomWorld& world, const HumanoidRig& rig, Rng& rng) {
   buildTail(world, rig, rng);
 }
 
+
+// Гребень взмаха: плотная лента из 24 искр-энергии вдоль пути кисти.
+void HumanoidRig::emitSlashArc(AtomWorld& world) {
+  constexpr double kArcSparks = 24.0;
+  if (state != RIG_STRIKE) return;
+  if (strikeU < 0.22 || strikeU > 0.38) return;
+  if (!arcPrevValid) { arcPrevHand = handR; arcPrevValid = true; }
+  Vec2 a = arcPrevHand, b = handR;
+  Vec2 seg = b - a;
+  double sweep = len(seg);
+  Vec2 tangent = sweep > 1e-4 ? seg * (1.0 / sweep) : Vec2{face * 0.8, 0.6};
+  Vec2 side{-tangent.y, tangent.x};
+  double want = kArcSparks - slashEmit;
+  int count = static_cast<int>(want < 5.0 ? want : 5.0);
+  MaterialPreset mat = presetEnergyTrail();
+  mat.minSize = 1.9; mat.maxSize = 4.6; mat.minLife = 0.16; mat.maxLife = 0.40;
+  mat.minAlpha = 0.55; mat.maxAlpha = 1.0;
+  mat.stiffness = 2.0; mat.damping = 1.4; mat.turbulence = 0.4;
+  Vec2 handDir = norm(handR - elbowR), handPerp{-handDir.y, handDir.x};
+  for (int i = 0; i < count; ++i) {
+    double t = (static_cast<double>(i) + 0.5) / 5.0;
+    double jit = world.rng.range(-6.0, 6.0) * scale;
+    Vec2 p = a + seg * t + handPerp * jit;
+    double v1 = world.rng.range(140.0, 260.0) * scale;
+    double v2 = world.rng.range(-40.0, 40.0) * scale;
+    Vec2 vel = tangent * v1 + side * v2;
+    double anchorX = world.rng.range(-30.0, 30.0);
+    Atom& at = world.spawn(HumanoidRig::B_FARM_R, Vec2{anchorX, 0.0}, mat);
+    at.oneShot = true; at.pos = p; at.vel = vel; at.heat = 1.0; at.stun = 0.0;
+    at.alpha = 1.0; at.size = at.baseSize; at.age = at.maxLife * 0.05;
+  }
+  slashEmit += static_cast<double>(count);
+  arcPrevHand = handR;
+}
+
 }  // namespace phys // end

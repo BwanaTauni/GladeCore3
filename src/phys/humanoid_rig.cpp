@@ -16,6 +16,7 @@ constexpr double kDashDur = 0.34;
 constexpr double kDashVel = 1350.0;
 constexpr double kLungeDrag = 9.0;
 constexpr double kKnockGravity = 1500.0;
+constexpr double kJoltDur = 0.04;
 
 void stepRun(HumanoidRig& r, double dt, Pose& p) {
   r.pos.x += r.face * r.runSpeed * dt;
@@ -30,26 +31,22 @@ void stepStrike(HumanoidRig& r, double dt, Pose& p) {
   r.strikeU = clampd(r.stateT / kStrikeDur, 0.0, 1.0);
   KeyPose k = evalComboPose(r.comboIndex, r.strikeU);
   r.strikeArc = k.weaponArc;
-  // Выпад: рывок вперёд на фазе удара гаснет трением о землю.
-  if (r.comboIndex == 0 && r.strikeU < 0.62) r.lungeVel += 1400.0 * dt;
-  if (r.comboIndex == 1 && r.strikeU >= 0.30 && r.strikeU < 0.52)
-    r.lungeVel += 700.0 * dt;
-  if (r.comboIndex == 2 && r.strikeU >= 0.45 && r.strikeU < 0.62)
-    r.lungeVel += 2600.0 * dt;
+  // Выпад: взрывное окно 0.22..0.38 — передняя нога втыкается, задняя толкает.
+  if (r.strikeU >= 0.22 && r.strikeU < 0.38)
+    r.lungeVel += (r.comboIndex == 2 ? 5200.0 : 2600.0) * dt;
   r.lungeVel *= std::exp(-kLungeDrag * dt);
   r.pos.x += r.face * r.lungeVel * dt;
   r.pos.x = clampd(r.pos.x, r.boundMinX, r.boundMaxX);
-  double hitAt = r.comboIndex == 2 ? 0.52 : 0.40;
-  if (!r.hitFired && r.strikeU >= hitAt) { r.hitFired = true; r.strikeHit = true; }
+  if (!r.hitFired && r.strikeU >= 0.38) {
+    r.hitFired = true; r.strikeHit = true; r.hitJolt = kJoltDur;
+  }
   if (r.strikeU >= 1.0) {
     if (r.comboQueue > 0.0 && r.comboIndex < 2) {
       r.comboQueue = 0.0;
       r.comboIndex += 1;
-      r.stateT = 0.0;
-      r.strikeU = 0.0;
-      r.hitFired = false;
-      r.strikeHit = false;
-      r.strikeArc = 0.0;
+      r.stateT = 0.0; r.strikeU = 0.0; r.strikeArc = 0.0;
+      r.hitFired = false; r.strikeHit = false;
+      r.slashEmit = 0.0; r.arcPrevValid = false;
     } else {
       r.comboQueue = 0.0;
       r.comboIndex = 0;
@@ -122,29 +119,14 @@ void stepKnock(HumanoidRig& r, double dt, Pose& p, double time) {
 }  // namespace
 
 void HumanoidRig::reset(Vec2 startPos) {
-  pos = startPos;
-  vel = Vec2{0.0, 0.0};
-  face = 1.0;
-  state = RIG_IDLE;
-  stateT = 0.0;
-  idleT = 0.0;
-  gait = 0.0;
-  bodyAngle = 0.0;
-  knockVel = Vec2{0.0, 0.0};
-  knockSpin = 0.0;
-  strikeU = 0.0;
-  strikeArc = 0.0;
-  comboIndex = 0;
-  comboQueue = 0.0;
-  dashU = 0.0;
-  lungeVel = 0.0;
-  knockU = 0.0;
-  knockTotal = 0.0;
-  strikeHit = false;
-  stepL = stepR = false;
-  plantedL = plantedR = false;
-  hitFired = false;
-  settledT = 0.0;
+  pos = startPos; vel = Vec2{0.0, 0.0}; face = 1.0;
+  state = RIG_IDLE; stateT = 0.0; idleT = 0.0; gait = 0.0;
+  bodyAngle = 0.0; knockVel = Vec2{0.0, 0.0}; knockSpin = 0.0;
+  strikeU = 0.0; strikeArc = 0.0; comboIndex = 0; comboQueue = 0.0;
+  dashU = 0.0; lungeVel = 0.0; knockU = 0.0; knockTotal = 0.0;
+  strikeHit = false; stepL = stepR = false; plantedL = plantedR = false;
+  hitFired = false; settledT = 0.0;
+  hitJolt = 0.0; slashEmit = 0.0; arcPrevValid = false;
   Pose p = keyToPose(evalIdlePose(0.0));
   worldJoint(*this, p);
   for (int i = 0; i < kTailSegs; ++i)
@@ -164,6 +146,8 @@ void HumanoidRig::setState(int s) {
     if (prev != RIG_STRIKE) comboIndex = 0;
     strikeU = 0.0;
     strikeArc = 0.0;
+    slashEmit = 0.0;
+    arcPrevValid = false;
   }
   if (s == RIG_DASH) dashU = 0.0;
   if (s != RIG_RUN) vel = Vec2{0.0, 0.0};
@@ -232,6 +216,14 @@ void HumanoidRig::update(double dt, const Wind& wind, double time) {
     p = keyToPose(evalIdlePose(idleT));
   }
   worldJoint(*this, p);
+  if (hitJolt > 0.0) {  // микро-отдача кисти и плеча: ноги на земле
+    double k = (hitJolt / kJoltDur) * scale;
+    Vec2 off{-face * 5.5 * k, 1.5 * k};
+    shoulderR = shoulderR + off;
+    elbowR = elbowR + off * 0.85;
+    handR = handR + off * 0.85;
+    hitJolt = std::max(0.0, hitJolt - dt);
+  }
   rotateBody(*this);
   tailStep(*this, wind, dt, time);
   fillBones(*this);

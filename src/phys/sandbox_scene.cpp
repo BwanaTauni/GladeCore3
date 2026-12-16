@@ -211,6 +211,7 @@ void SandboxScene::step(double dt) {
   updateWind(dt);
   updateCamera(dt);
   hero.update(dt, wind, time);
+  hero.emitSlashArc(atoms);
   if (hero.state != RIG_KNOCKBACK)
     hero.pos.x = std::min(hero.pos.x, monster.pos.x - kStopGap * hero.scale);
   handleSteps();

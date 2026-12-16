@@ -43,6 +43,24 @@ inline void checkPoseLibrary() {
     if (std::fabs(a.hipL - b.hipL) > 1e-9) runCycle = false;
   }
   expect(runCycle && maxY - minY > 8.0, "бег: цикл замкнут, есть подлёт корпуса");
+  // Опорная база широкая (38..50 ед.), подошвы прижаты к земле, наклон вперёд.
+  double gapMin = 1e9, gapMax = 0.0, leanMin = 9.0, floatY = -9.0;
+  for (int i = 0; i < 60; ++i) {
+    KeyPose k = evalIdlePose(i * 0.07);
+    Pose p = keyToPose(k);
+    double g = std::fabs(p.footL.x - p.footR.x);
+    gapMin = std::min(gapMin, g);
+    gapMax = std::max(gapMax, g);
+    leanMin = std::min(leanMin, k.torsoLean);
+    floatY = std::max(floatY, std::max(p.footL.y, p.footR.y));
+  }
+  expect(gapMin > 38.0 && gapMax < 52.0, "стойка: широкая опора 38-50 ед.");
+  expect(leanMin > 0.12 && floatY < 0.01, "стойка: наклон только вперёд, ступни на земле");
+  // Передемпфированная пружина zeta=1.05 не перелетает цель.
+  bool noBounce = true;
+  for (double t = 0.2; t < 5.0; t += 0.2)
+    if (critSpring(t, 1.05) > 1.0) noBounce = false;
+  expect(noBounce, "пружина: zeta>=1 без отскока и перелёта");
 }
 
 // 12b. Комбо: дуга на всех трёх ударах, слэм, рывок, отбрасывание.
@@ -61,10 +79,11 @@ inline void checkComboPoses() {
     }
   }
   expect(maxArc > 0.99, "комбо: все три удара доводят дугу до конца");
-  expect(maxLean > 0.4 && minLean < -0.25,
-         "слэм: прогиб вверх и рубящий наклон вниз");
+  expect(maxLean > 0.3 && minLean > 0.19,
+         "слэм: корпус всегда наклонён вперёд, не назад");
   KeyPose dash = evalDashPose(0.4);
-  expect(dash.torsoLean > 0.7, "рывок: низкая вытянутая стойка вперёд");
+  expect(dash.torsoLean > 0.33 && dash.torsoLean < 0.40,
+         "рывок: низкая стойка с наклоном вперёд 12-22 градуса");
   KeyPose air = evalKnockbackPose(0.2, false);
   KeyPose rec = evalKnockbackPose(0.97, true);
   KeyPose st = evalIdlePose(0.0);

@@ -48,7 +48,8 @@
       const a = {
         pos: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, anchorOffset: anchorOffset,
         boneId: boneId, mat: mat, age: 0, maxLife: 0, size: 2, alpha: 1,
-        heat: 0, phase: 0, stun: 0, active: true, baseSize: 2, baseAlpha: 1
+        heat: 0, phase: 0, stun: 0, active: true, oneShot: false,
+        baseSize: 2, baseAlpha: 1
       };
       a.phase = rng.f01() * M().TAU;
       a.baseSize = rng.range(mat.minSize, mat.maxSize);
@@ -169,7 +170,10 @@
         if (!a.active) continue;
         if (a.maxLife > 0) {
           a.age += dt;
-          if (a.age >= a.maxLife) this.respawn(a, bones, boneCount);
+          if (a.age >= a.maxLife) {
+            if (a.oneShot) { a.active = false; a.alpha = 0; continue; }
+            this.respawn(a, bones, boneCount);
+          }
         }
         this.stepAtom(a, bones, boneCount, wind, time, dt);
       }

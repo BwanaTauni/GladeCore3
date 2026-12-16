@@ -172,7 +172,14 @@ void AtomWorld::step(double dt, const Bone* bones, int boneCount,
     if (!a.active) continue;
     if (a.maxLife > 0.0) {
       a.age += dt;
-      if (a.age >= a.maxLife) respawn(a, bones, boneCount);
+      if (a.age >= a.maxLife) {
+        if (a.oneShot) {  // искра взмаха угасла: слот свободен
+          a.active = false;
+          a.alpha = 0.0;
+          continue;
+        }
+        respawn(a, bones, boneCount);
+      }
     }
     stepAtom(a, bones, boneCount, wind, time, dt);
   }

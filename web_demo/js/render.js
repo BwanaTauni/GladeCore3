@@ -51,8 +51,7 @@
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(tx(p0.x), ty(p0.y));
-      ctx.lineTo(tx(p1.x), ty(p1.y));
-      ctx.lineTo(tx(p2.x), ty(p2.y));
+      ctx.lineTo(tx(p1.x), ty(p1.y)); ctx.lineTo(tx(p2.x), ty(p2.y));
       ctx.lineTo(tx(p3.x), ty(p3.y));
       ctx.stroke();
     }
@@ -77,10 +76,8 @@
     const top = t.node[t.node.length - 1];
     ctx.lineWidth = Math.max(2, 4.5 * t.scale * k);
     for (const s of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(tx(top.x), ty(top.y + 14));
-      ctx.lineTo(tx(top.x + s * 34 * t.scale), ty(top.y + 4));
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx(top.x), ty(top.y + 14));
+      ctx.lineTo(tx(top.x + s * 34 * t.scale), ty(top.y + 4)); ctx.stroke();
     }
   }
 
@@ -93,7 +90,7 @@
       const col = C()[a.mat.roleTag] || [200, 200, 200];
       const px = tx(a.pos.x), py = ty(a.pos.y);
       const size = Math.max(1, a.size * k);
-      // Лента скорости: короткий хвост против вектора движения.
+      // Лента скорости: короткий хвост против движения.
       const sp = Math.sqrt(a.vel.x * a.vel.x + a.vel.y * a.vel.y);
       if (sp > 45.0) {
         const len = Math.min(18.0, sp * 0.05) * k;
@@ -101,12 +98,9 @@
         const g = ctx.createLinearGradient(px, py, px - dx * len, py - dy * len);
         g.addColorStop(0, rgba(col, 0.5 * a.alpha));
         g.addColorStop(1, rgba(col, 0));
-        ctx.strokeStyle = g;
-        ctx.lineWidth = Math.max(1, size * 0.55);
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px - dx * len, py - dy * len);
-        ctx.stroke();
+        ctx.strokeStyle = g; ctx.lineWidth = Math.max(1, size * 0.55);
+        ctx.beginPath(); ctx.moveTo(px, py);
+        ctx.lineTo(px - dx * len, py - dy * len); ctx.stroke();
       }
       // Свечение: аддитивный ореол при жаре выше 0.45.
       if (a.heat > 0.45) {
@@ -153,7 +147,34 @@
     drawAtomList(ctx, sc.monster.mesh.aura, tx, ty, k, {});
   }
 
-  // Герой: тень, атомы духа, вспышка отбрасывания.
+  // Серп взмаха: сужающаяся полупрозрачная дуга за клинком в окне 0.22..0.42.
+  // Читается с 0.4x на телефоне: середина шире 7px, яркий холодный тон.
+  function drawSlashArc(ctx, sc, tx, ty, k) {
+    const h = sc.hero, u = h.strikeU;
+    if (h.state !== 2 || u < 0.22 || u > 0.42) return;
+    const prog = Math.min(1, (u - 0.22) / 0.16);
+    const fade = u <= 0.38 ? 1 : 1 - (u - 0.38) / 0.04;
+    const cx = tx(h.shoulderR.x), cy = ty(h.shoulderR.y);
+    const r = Math.max(16, Math.hypot(tx(h.handR.x) - cx, ty(h.handR.y) - cy) * 1.08);
+    const a0 = -2.15 * h.face, a1 = 0.85 * h.face;  // замах -> низ
+    const lead = a0 + (a1 - a0) * prog, col = C()[3];
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 14; ++i) {
+      const t0 = i / 14, t1 = (i + 1) / 14;
+      const th0 = lead + (a0 - lead) * t0, th1 = lead + (a0 - lead) * t1;
+      const wid = (2.6 + 10.0 * t0) * k * (0.6 + 0.4 * prog) * fade;
+      const al = (0.12 + 0.68 * t0 * t0) * fade;
+      ctx.strokeStyle = rgba([col[0] + 60 * t0, col[1], col[2]], al);
+      ctx.lineWidth = Math.max(1.4, wid);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, Math.min(th0, th1), Math.max(th0, th1)); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Герой: тень, серп взмаха, атомы духа, вспышка отбрасывания.
   function drawHero(ctx, sc, tx, ty, k) {
     const h = sc.hero;
     const gy = ty(0);
@@ -165,9 +186,11 @@
     if (h.state === 3) {
       ctx.fillStyle = 'rgba(255,220,140,0.10)';
       ctx.beginPath();
-      ctx.ellipse(tx(h.pelvis.x), ty(h.pelvis.y), rx * 1.1, rx * 0.7, 0, 0, Math.PI * 2);
+      const TAU = Math.PI * 2;
+      ctx.ellipse(tx(h.pelvis.x), ty(h.pelvis.y), rx * 1.1, rx * 0.7, 0, 0, TAU);
       ctx.fill();
     }
+    drawSlashArc(ctx, sc, tx, ty, k);
     drawAtomList(ctx, sc.atoms.atoms, tx, ty, k, { onlyActive: true });
   }
 
@@ -187,8 +210,7 @@
     ctx.strokeStyle = 'rgba(255,240,200,' + (0.8 * a).toFixed(3) + ')';
     ctx.lineWidth = Math.max(1.5, 3.0 * k);
     ctx.beginPath();
-    ctx.ellipse(tx(p.x), ty(p.y), r * 0.82, r * 0.62, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.ellipse(tx(p.x), ty(p.y), r * 0.82, r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
   }
 
   // Мягкое слежение камеры и микро-тряска от удара.
@@ -209,23 +231,19 @@
     const cam = cameraOf(sc);
     const tx = (x) => W * 0.5 + (x - cam.cx) * ppu;
     const ty = (y) => gy + y * ppu + cam.cy;
-    drawSky(ctx, W, H);
-    drawGround(ctx, W, H, gy + cam.cy);
-    drawGrass(ctx, sc, tx, ty, ppu);
-    drawTree(ctx, sc, tx, ty, ppu);
-    drawMonster(ctx, sc, tx, ty, ppu);
-    drawHero(ctx, sc, tx, ty, ppu);
-    drawImpact(ctx, sc, tx, ty, ppu);
-    drawLabels(ctx, W, H, tx, ty);
+    drawSky(ctx, W, H); drawGround(ctx, W, H, gy + cam.cy);
+    drawGrass(ctx, sc, tx, ty, ppu); drawTree(ctx, sc, tx, ty, ppu);
+    drawMonster(ctx, sc, tx, ty, ppu); drawHero(ctx, sc, tx, ty, ppu);
+    drawImpact(ctx, sc, tx, ty, ppu); drawLabels(ctx, W, H, tx, ty);
   }
 
   function drawLabels(ctx, W, H, tx, ty) {
     ctx.font = '600 12px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-    ctx.fillStyle = 'rgba(190,220,235,0.55)';
-    ctx.textAlign = 'center';
-    ctx.fillText('дух · герой', tx(140), Math.min(H - 14, ty(26)));
-    ctx.fillText('атомное дерево', tx(330), Math.min(H - 14, ty(26)));
-    ctx.fillText('монстр', tx(470), Math.min(H - 14, ty(26)));
+    ctx.fillStyle = 'rgba(190,220,235,0.55)'; ctx.textAlign = 'center';
+    const ly = Math.min(H - 14, ty(26));
+    ctx.fillText('дух · герой', tx(140), ly);
+    ctx.fillText('атомное дерево', tx(330), ly);
+    ctx.fillText('монстр', tx(470), ly);
   }
 
   G.Render = { drawScene, grassbladeColor: C };

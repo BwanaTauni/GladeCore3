@@ -4,11 +4,11 @@
 
 #include <cmath>
 
+#include "pose_library.hpp"
+
 namespace phys {
 
 namespace {
-
-constexpr double kPi = 3.141592653589793;
 
 // Пружина с демпфером: скорость направлена к цели.
 Vec2 dampTo(Vec2 cur, Vec2 target, double rate, double dt) {
@@ -43,75 +43,16 @@ Vec2 elbowAt(Vec2 sh, Vec2 hand, double upper) {
 
 }  // namespace
 
-// Стойка: дыхание, перенос веса между ногами, охрана рук.
-Pose poseIdle(double t) {
-  Pose p;
-  double br = std::sin(t * 1.9);
-  double sw = std::sin(t * 1.13);
-  p.hip = Vec2{1.6 * sw, -(kHipH - 4.0) + 1.0 * br};
-  p.chest = p.hip + Vec2{1.2 + 0.8 * sw, -kSpine + 0.8 * br};
-  p.neck = p.chest + Vec2{0.8, -kNeck};
-  p.head = p.neck + Vec2{1.0 + 0.6 * std::sin(t * 1.13 + 1.0),
-                         -kHeadUp - 0.6 * br};
-  p.footL = Vec2{-10.0 - 0.8 * sw, 0.0};
-  p.footR = Vec2{9.0 + 0.6 * sw, 0.0};
-  p.handL = armPoint(1.32 + 0.08 * std::sin(t * 1.6 + 0.5), 54.0);
-  p.handR = armPoint(1.28 + 0.09 * std::sin(t * 1.6 + 2.1), 54.0);
-  return p;
-}
+// Стойка, бег и удар — тонкие обёртки над позами pose_library: один источник
+// истины по стойке (широкая база, наклон только вперёд).
+Pose poseIdle(double t) { return keyToPose(evalIdlePose(t)); }
 
-// Бег: широкий шаг с подъёмом ступни, наклон вперёд, встречный мах рук.
-Pose poseRun(double g) {
-  Pose p;
-  double s = std::sin(g);
-  double bob = 4.0 * std::fabs(s);
-  p.hip = Vec2{0.0, -(kHipH - 9.0) - bob};
-  p.chest = p.hip + Vec2{13.0, -kSpine + 1.0};
-  p.neck = p.chest + Vec2{3.0, -kNeck + 1.0};
-  p.head = p.neck + Vec2{2.5, -kHeadUp};
-  p.footL = Vec2{std::sin(g + kPi) * 44.0,
-                 -std::max(0.0, std::cos(g + kPi)) * 22.0};
-  p.footR = Vec2{std::sin(g) * 44.0, -std::max(0.0, std::cos(g)) * 22.0};
-  p.handL = armPoint(1.45 - 0.55 * s, 48.0);
-  p.handR = armPoint(1.45 + 0.55 * s, 48.0);
-  return p;
-}
+Pose poseRun(double g) { return keyToPose(evalRunPose(g)); }
 
-// Удар: замах (0..0.32) -> хлёсткий косой взмах (0.32..0.55) -> откат.
 Pose poseStrike(double u, double& arc) {
-  double ang = 1.30, leanx = 2.0, crouch = 0.0, reach = 54.0;
-  arc = 0.0;
-  if (u < 0.32) {
-    double k = smooth01(u / 0.32);
-    ang = lerpd(1.30, -2.05, k);
-    leanx = lerpd(2.0, -4.0, k);
-    crouch = 5.0 * k;
-    reach = lerpd(54.0, 50.0, k);
-  } else if (u < 0.55) {
-    double k = smooth01((u - 0.32) / 0.23);
-    ang = lerpd(-2.05, 0.62, k);
-    leanx = lerpd(-4.0, 14.0, k);
-    crouch = lerpd(5.0, -2.0, k);
-    reach = lerpd(50.0, 64.0, k);
-    arc = k;
-  } else {
-    double k = smooth01((u - 0.55) / 0.45);
-    ang = lerpd(0.62, 1.30, k);
-    leanx = lerpd(14.0, 2.0, k);
-    crouch = lerpd(-2.0, 0.0, k);
-    reach = lerpd(64.0, 54.0, k);
-  }
-  Pose p;
-  p.hip = Vec2{-0.25 * leanx, -(kHipH - 4.0) + 0.6 * crouch};
-  p.chest = p.hip + Vec2{leanx, -kSpine};
-  p.neck = p.chest + Vec2{0.5 + 0.15 * leanx, -kNeck};
-  p.head = p.neck + Vec2{0.8 + 0.25 * leanx, -kHeadUp};
-  double step = std::max(0.0, leanx);
-  p.footR = Vec2{12.0 + 0.5 * step, 0.0};
-  p.footL = Vec2{-11.0 - 0.2 * step, 0.0};
-  p.handL = armPoint(0.95 - 0.4 * (step / 14.0), 44.0);
-  p.handR = armPoint(ang, reach);
-  return p;
+  KeyPose k = evalComboPose(0, u);
+  arc = k.weaponArc;
+  return keyToPose(k);
 }
 
 // Кувырк: обмякшее тело в полёте, конечности разбросаны.

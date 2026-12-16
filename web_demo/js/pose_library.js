@@ -15,6 +15,12 @@
       hipL: hl, hipR: hr, kneeL: kl, kneeR: kr, weaponArc: arc || 0 };
   }
   function sinPart(t, zeta) {
+    if (zeta >= 1.0) {
+      const w = Math.sqrt(Math.max(1e-6, zeta * zeta - 1.0));
+      return 0.5 * (Math.exp(-(zeta - w) * t) + Math.exp(-(zeta + w) * t)) +
+        (zeta / (2.0 * w)) * (Math.exp(-(zeta - w) * t) -
+          Math.exp(-(zeta + w) * t));
+    }
     const w = Math.sqrt(Math.max(1e-6, 1 - zeta * zeta));
     return Math.exp(-zeta * t) * (Math.cos(w * t) +
       (zeta / w) * Math.sin(w * t));
@@ -36,7 +42,7 @@
   }
   function critSpring(t, zeta) {
     if (t <= 0) return 0;
-    zeta = M().clampd(zeta, 0.05, 0.99);
+    zeta = M().clampd(zeta, 0.05, 1.3);
     return 1 - sinPart(t, zeta);
   }
   function spring01(f, zeta) {
@@ -60,82 +66,64 @@
       weaponArc: L(a.weaponArc, b.weaponArc, t) };
   }
 
-  // Ключи стойки: охрана справа, вес на левой, дыхание груди.
-  function idleKeys(i) {
-    if (i === 0) return K(-1.5, -1.0, -0.035, 0.02, 1.95, 1.15, 0.55, 0.85,
-      -0.10, 0.14, 0.16, 0.20);
-    if (i === 1) return K(1.8, 1.2, 0.045, -0.03, 2.10, 1.02, 0.42, 0.72,
-      0.06, 0.18, 0.10, 0.26);
-    return K(0.4, 0.8, 0.015, 0.0, 2.02, 1.22, 0.62, 0.98,
-      -0.04, 0.10, 0.14, 0.18);
+  // Таблицы ключевых поз — зеркало pose_library_tables.hpp (строка: px, py,
+  // наклон, голова, плечи L/R, локти L/R, бёдра L/R, колени L/R, дуга).
+  const kIdleRows = [
+    [0.0, 1.5, 0.14, -0.05, 1.95, 1.15, 0.55, 0.85, -0.14, 0.38, 0.34, 0.36, 0.0],
+    [2.4, 3.0, 0.20, -0.07, 2.06, 1.05, 0.46, 0.74, -0.10, 0.40, 0.36, 0.33, 0.0],
+    [0.8, 2.0, 0.16, -0.05, 2.00, 1.22, 0.60, 0.96, -0.15, 0.36, 0.34, 0.36, 0.0]
+  ];
+  const kRunRows = [
+    [0.0, 5.0, 0.28, -0.10, 2.45, 0.85, 0.85, 1.10, -0.25, 0.55, 0.30, 0.30, 0.0],
+    [0.0, 0.0, 0.30, -0.08, 1.75, 1.60, 1.05, 1.05, -0.05, 0.30, 0.45, 0.95, 0.0],
+    [0.0, -3.0, 0.34, -0.12, 0.90, 2.40, 1.10, 0.85, -0.50, 0.62, 0.20, 0.30, 0.0],
+    [0.0, -10.0, 0.38, -0.14, 1.30, 2.10, 1.00, 0.95, -0.20, 0.70, 0.70, 0.55, 0.0]
+  ];
+  const kSlashRows = [
+    [-2.0, 4.0, 0.22, -0.05, 1.75, 1.10, 0.65, 0.80, -0.16, 0.38, 0.34, 0.36, 0.0],
+    [-4.0, 8.0, 0.32, -0.04, 1.70, -2.35, 0.75, 0.60, -0.20, 0.34, 0.42, 0.48, 0.0],
+    [7.0, 4.0, 0.30, -0.06, 2.20, 0.55, 0.50, 0.15, -0.24, 0.62, 0.28, 0.36, 1.0],
+    [3.0, 6.0, 0.24, -0.05, 1.90, 1.55, 0.60, 0.40, -0.18, 0.46, 0.36, 0.42, 1.0]
+  ];
+  const kUpperRows = [
+    [0.0, 3.0, 0.21, -0.05, 1.85, 1.20, 0.70, 0.95, -0.15, 0.36, 0.34, 0.36, 0.0],
+    [-2.0, 12.0, 0.34, -0.04, 1.85, 1.55, 0.80, 1.25, -0.22, 0.40, 0.38, 0.58, 0.0],
+    [4.0, 0.0, 0.26, -0.10, 2.30, -1.15, 0.45, 0.10, -0.14, 0.40, 0.30, 0.26, 1.0],
+    [2.0, 3.0, 0.22, -0.06, 2.10, -1.35, 0.55, 0.30, -0.16, 0.38, 0.32, 0.34, 1.0]
+  ];
+  const kSlamRows = [
+    [0.0, 10.0, 0.28, -0.06, 1.60, 1.30, 0.65, 0.60, -0.18, 0.36, 0.40, 0.52, 0.0],
+    [-2.0, -30.0, 0.24, -0.10, -1.35, -1.20, 0.55, 0.50, -0.16, 0.36, 0.66, 0.58, 0.0],
+    [8.0, 14.0, 0.38, -0.02, 1.70, 1.30, 0.30, 0.12, -0.22, 0.48, 0.42, 0.52, 1.0],
+    [4.0, 18.0, 0.32, -0.02, 1.50, 1.42, 0.45, 0.30, -0.18, 0.42, 0.48, 0.54, 1.0]
+  ];
+  function rowToKey(r) {
+    return K(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9],
+      r[10], r[11], r[12]);
   }
-  // Ключи бега: 0 Contact, 1 Passing, 2 PushOff, 3 Flight.
-  function runKeys(i) {
-    if (i === 0) return K(0.0, 6.0, 0.34, -0.12, 2.45, 0.85, 0.85, 1.10,
-      0.62, -0.58, 0.22, 0.75);
-    if (i === 1) return K(0.0, -1.0, 0.30, -0.08, 1.75, 1.60, 1.05, 1.05,
-      0.10, 0.38, 0.16, 1.15);
-    if (i === 2) return K(0.0, -4.0, 0.36, -0.14, 0.90, 2.40, 1.10, 0.85,
-      -0.50, 0.60, 0.70, 0.24);
-    return K(0.0, -8.0, 0.40, -0.16, 1.30, 2.10, 1.00, 0.95,
-      -0.28, 0.72, 0.95, 0.62);
-  }
-  // Ключи косого удара (шаг 0), апперкота (шаг 1), слэма (шаг 2).
-  function slashKeys(i) {
-    if (i === 0) return K(-4.0, 3.0, -0.16, 0.06, 1.60, -2.55, 0.70, 0.55,
-      -0.18, 0.10, 0.26, 0.20);
-    if (i === 1) return K(7.0, 2.0, 0.24, -0.08, 2.20, 0.55, 0.50, 0.15,
-      -0.24, 0.30, 0.28, 0.34, 1.0);
-    return K(3.0, 1.0, 0.10, 0.0, 1.90, 1.85, 0.60, 0.35,
-      -0.12, 0.18, 0.20, 0.22, 1.0);
-  }
-  function upperKeys(i) {
-    if (i === 0) return K(-3.0, 14.0, 0.18, 0.04, 1.85, 1.55, 0.80, 1.25,
-      0.26, 0.22, 0.85, 0.80);
-    if (i === 1) return K(4.0, -6.0, -0.20, -0.14, 2.30, -1.15, 0.45, 0.10,
-      -0.10, 0.14, 0.08, 0.10, 1.0);
-    return K(2.0, -2.0, -0.08, -0.06, 2.10, -1.60, 0.55, 0.30,
-      -0.04, 0.08, 0.12, 0.14, 1.0);
-  }
-  function slamKeys(i) {
-    if (i === 0) return K(-2.0, -18.0, -0.24, -0.16, -1.35, -1.20, 0.55, 0.50,
-      0.34, 0.10, 1.00, 0.70);
-    if (i === 1) return K(-4.0, -22.0, -0.34, -0.10, -1.85, -1.75, 0.35, 0.30,
-      0.20, -0.06, 0.75, 0.45);
-    if (i === 2) return K(8.0, 16.0, 0.46, 0.10, 1.70, 1.30, 0.30, 0.12,
-      -0.30, 0.42, 0.70, 0.80, 1.0);
-    return K(4.0, 22.0, 0.38, 0.06, 1.50, 1.42, 0.45, 0.30,
-      0.30, 0.36, 1.00, 1.05, 1.0);
-  }
+  function idleKeys(i) { return rowToKey(kIdleRows[i % 3]); }
+  function runKeys(i) { return rowToKey(kRunRows[i % 4]); }
 
-  // Сегмент комбо: 4 ключа и три доли шкалы (замах, удар, проводка).
+  // Шкала сегмента: 0..0.22 тугая пружина-замах, 0.22..0.38 взрыв
+  // easeOutExpo, 0.38..1.0 фиксация низкой стойки (зеркало C++ scalePos).
+  function scalePos(u) {
+    const a = 0.22, b = 0.38;
+    if (u < a) return easeInBack(u / a) * 0.5 + (u / a) * 0.5;
+    if (u < b) return 1.0 + easeOutExpo((u - a) / (b - a));
+    return 2.0 + easeOutQuint((u - b) / (1.0 - b));
+  }
+  // Сегмент комбо: 4 ключа, три доли шкалы; arc — доля пройденной дуги.
   function comboEval(step, u, out) {
-    const keys = step === 0 ? [slashKeys(0), slashKeys(1), slashKeys(2),
-      slashKeys(3)] : step === 1 ? [upperKeys(0), upperKeys(1), upperKeys(2),
-      upperKeys(3)] : [slamKeys(0), slamKeys(1), slamKeys(2), slamKeys(3)];
-    const cuts = step === 0 ? [0.25, 0.55, 1.0]
-      : step === 1 ? [0.30, 0.52, 1.0] : [0.30, 0.45, 0.70];
-    let e;
-    if (step === 0) {
-      if (u < cuts[0]) e = easeInBack(u / cuts[0]) * 0.55 + (u / cuts[0]) * 0.45;
-      else if (u < cuts[1]) e = 1.0 + easeOutExpo((u - cuts[0]) / (cuts[1] - cuts[0]));
-      else e = 2.0 + (u - cuts[1]) / (cuts[2] - cuts[1]);
-    } else if (step === 1) {
-      if (u < cuts[0]) e = easeInBack(u / cuts[0]) * 0.5 + (u / cuts[0]) * 0.5;
-      else if (u < cuts[1]) e = 1.0 + easeOutExpo((u - cuts[0]) / (cuts[1] - cuts[0]));
-      else e = 2.0 + (u - cuts[1]) / (cuts[2] - cuts[1]);
-    } else {
-      if (u < cuts[0]) e = (u / cuts[0]) * 2.0;
-      else if (u < cuts[2]) e = 2.0 + easeOutExpo((u - cuts[0]) / (cuts[2] - cuts[0]));
-      else e = 3.0;
-    }
+    const src = step === 0 ? kSlashRows : step === 1 ? kUpperRows : kSlamRows;
+    const keys = [rowToKey(src[0]), rowToKey(src[1]), rowToKey(src[2]),
+      rowToKey(src[3])];
+    let e = scalePos(u);
     let seg = 0;
     while (seg < 3 && e >= 1.0) { e -= 1.0; ++seg; }
     if (seg >= 3) { seg = 2; e = 1.0; }
     e = M().clampd(e, 0, 1);
     const k = lerpKey(keys[seg], keys[seg + 1], e);
-    const arc = step === 2 ? M().clampd((u - cuts[0]) / (cuts[2] - cuts[0]), 0, 1)
-      : M().clampd((u - cuts[0]) / (cuts[1] - cuts[0]), 0, 1);
+    const arc = M().clampd((u - 0.22) / (0.38 - 0.22), 0, 1);
     k.weaponArc = arc;
     if (out) out.arc = arc;
     return k;
@@ -147,7 +135,7 @@
     const seg = ph / (2.0 * kPi / 3.0);
     const i = ((Math.floor(seg) % 3) + 3) % 3;
     const f = seg - Math.floor(seg);
-    return lerpKey(idleKeys(i), idleKeys((i + 1) % 3), spring01(f, 0.86));
+    return lerpKey(idleKeys(i), idleKeys((i + 1) % 3), spring01(f, 1.05));
   }
   function evalRunPose(cycle) {
     let seg = cycle / (2.0 * kPi) * kRunKeys;
@@ -164,52 +152,62 @@
     const k = comboEval(M().clampd(comboStep | 0, 0, 2), M().clampd(u, 0, 1), out);
     return k;
   }
+  // Рывок: низкий брейс вперёд, задняя нога толкает, наклон 0.28..0.38.
   function evalDashPose(u) {
-    const a = K(-3.0, 8.0, 0.30, -0.10, 2.20, -2.30, 0.80, 0.40, 0.42, -0.35, 0.55, 0.60);
-    const b = K(8.0, 10.0, 0.78, -0.30, 2.75, 2.60, 0.30, 0.25, 0.80, -0.72, 0.35, 0.55);
-    const c = K(2.0, 6.0, 0.42, -0.12, 2.15, 1.80, 0.65, 0.70, 0.20, -0.10, 0.50, 0.45);
-    if (u < 0.22) return lerpKey(a, b, easeOutExpo(u / 0.22));
-    if (u < 0.72) return b;
-    return lerpKey(b, c, easeOutQuint((u - 0.72) / 0.28));
+    const rows = [
+      K(0.0, 6.0, 0.30, -0.08, 2.15, 1.05, 0.70, 0.80, -0.22, 0.44, 0.38, 0.44),
+      K(8.0, 5.0, 0.38, -0.14, 2.45, -2.10, 0.35, 0.35, -0.34, 0.62, 0.28, 0.38),
+      K(2.0, 4.0, 0.28, -0.08, 2.05, 1.35, 0.65, 0.80, -0.20, 0.44, 0.36, 0.42)
+    ];
+    if (u < 0.22) return lerpKey(rows[0], rows[1], easeOutExpo(u / 0.22));
+    if (u < 0.72) return rows[1];
+    return lerpKey(rows[1], rows[2], easeOutQuint((u - 0.72) / 0.28));
   }
+  // Отбрасывание: в полёте прогиб назад, скольжение низко вперёд, вставание.
   function evalKnockbackPose(u, grounded) {
-    const air = K(-4.0, -12.0, -0.30, -0.20, 2.60, -0.45, 0.40, 0.30, 0.55, -0.35, 0.70, 0.55);
-    const slide = K(-2.0, 26.0, -0.46, -0.10, 2.35, -0.15, 0.55, 0.45, 0.95, 0.55, 0.45, 0.60);
-    const rise = K(0.0, 18.0, 0.30, 0.04, 1.95, 1.30, 0.70, 0.95, 0.40, 0.10, 0.95, 0.70);
-    const stance = idleKeys(0);
+    const rows = [
+      K(-4.0, -12.0, -0.30, -0.20, 2.60, -0.45, 0.40, 0.30, 0.55, -0.35, 0.70, 0.55),
+      K(-2.0, 26.0, 0.34, -0.06, 2.35, 1.05, 0.55, 0.45, -0.24, 0.32, 0.62, 0.55),
+      K(0.0, 12.0, 0.30, -0.04, 1.95, 1.30, 0.70, 0.95, -0.12, 0.40, 0.38, 0.46)
+    ];
+    const air = rows[0], slide = rows[1], rise = rows[2], stance = idleKeys(0);
+    voidR(grounded);
     if (u < 0.42) return air;
     if (u < 0.58) return lerpKey(air, slide, easeOutExpo((u - 0.42) / 0.16));
     if (u < 0.80) return lerpKey(slide, rise, easeOutQuint((u - 0.58) / 0.22));
-    return lerpKey(rise, stance, spring01((u - 0.80) / 0.20, 0.92));
+    return lerpKey(rise, stance, spring01((u - 0.80) / 0.20, 1.05));
   }
+  function voidR(x) { return x; }
   function blendKeyPose(a, b, t) { return lerpKey(a, b, M().clampd(t, 0, 1)); }
 
-  // Ключевая поза -> локальные суставы Pose: таз, корпус, голова, кисти, ступни.
+  // Ключевая поза -> локальные суставы Pose. Таз ставится от опорной ступни:
+  // нижняя нога прижата к земле (y = 0), высота таза идёт от сгиба колена,
+  // корпус и голова едут вместе с тазом, не заваливаясь назад.
   function keyToPose(k) {
     const P = G.Pose;
-    const hipH = P.kHipH - 4.0;
-    const hip = { x: k.pelvisOffset.x, y: -hipH + k.pelvisOffset.y };
+    const th = P.kThigh, sh = P.kThigh * 0.95;
+    function legRel(hipA, kneeA) {
+      const kx = Math.sin(hipA) * th, ky = Math.cos(hipA) * th;
+      const ka = hipA - kneeA;
+      return { x: kx + Math.sin(ka) * sh, y: ky + Math.cos(ka) * sh + P.kAnkleH };
+    }
+    const relL = legRel(k.hipL, k.kneeL);
+    const relR = legRel(k.hipR, k.kneeR);
+    const support = Math.max(relL.y, relR.y);
+    const mid = 0.5 * (relL.x + relR.x);
+    const hip = { x: mid + k.pelvisOffset.x * 0.25,
+      y: -support + k.pelvisOffset.y * 0.35 };
+    const footL = { x: relL.x + hip.x - mid, y: Math.min(0, relL.y + hip.y) };
+    const footR = { x: relR.x + hip.x - mid, y: Math.min(0, relR.y + hip.y) };
     const lean = k.torsoLean;
     const sx = Math.sin(lean), sy = Math.cos(lean);
     const chest = { x: hip.x + P.kSpine * sx, y: hip.y - P.kSpine * sy };
     const neck = { x: chest.x + P.kNeck * sx * 0.8, y: chest.y - P.kNeck * sy };
     const head = { x: neck.x + P.kHeadUp * (sx + Math.sin(k.headTilt)),
       y: neck.y - P.kHeadUp * sy };
-    const reach = 54.0, reachL = 54.0;
-    const handR = { x: Math.cos(k.shoulderR) * reach, y: Math.sin(k.shoulderR) * reach };
-    const handL = { x: Math.cos(k.shoulderL) * reachL, y: Math.sin(k.shoulderL) * reachL };
-    const th = P.kThigh, sh = P.kThigh * 0.95;
-    function leg(hipA, kneeA) {
-      const kx = Math.sin(hipA) * th;
-      const ky = Math.cos(hipA) * th;
-      const ka = hipA - kneeA;
-      const ax = kx + Math.sin(ka) * sh;
-      const ay = ky + Math.cos(ka) * sh;
-      const footY = -hipH + k.pelvisOffset.y + ay;
-      return { x: ax, y: Math.min(0, footY + P.kAnkleH) };
-    }
-    return { hip, chest, neck, head, handL, handR,
-      footL: leg(k.hipL, k.kneeL), footR: leg(k.hipR, k.kneeR) };
+    const handR = { x: Math.cos(k.shoulderR) * 54.0, y: Math.sin(k.shoulderR) * 54.0 };
+    const handL = { x: Math.cos(k.shoulderL) * 54.0, y: Math.sin(k.shoulderL) * 54.0 };
+    return { hip, chest, neck, head, handL, handR, footL, footR };
   }
 
   G.PoseLib = { KeyPose: K, easeInBack, easeOutExpo, easeOutQuint, critSpring,

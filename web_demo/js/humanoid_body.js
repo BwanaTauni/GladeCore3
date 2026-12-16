@@ -155,5 +155,47 @@
     buildTail(world, rig, rng, P, B);
   }
 
+
+  // Гребень взмаха: плотная лента из 24 искр-энергии вдоль пути кисти.
+  G.Rig.HumanoidRig.prototype.emitSlashArc = function (world) {
+    const m = M();
+    if (this.state !== G.Rig.RIG.STRIKE) return;
+    if (this.strikeU < 0.22 || this.strikeU > 0.38) return;
+    if (!this.arcPrevValid) {
+      this.arcPrevHand = { x: this.handR.x, y: this.handR.y };
+      this.arcPrevValid = true;
+    }
+    const a = this.arcPrevHand, b = this.handR, seg = m.sub(b, a);
+    const sweep = m.len(seg);
+    const tangent = sweep > 1e-4 ? m.mul(seg, 1 / sweep)
+      : { x: this.face * 0.8, y: 0.6 };
+    const side = { x: -tangent.y, y: tangent.x };
+    const want = 24 - this.slashEmit, count = Math.floor(want < 5 ? want : 5);
+    const mat = Object.assign({}, G.Mat.presets.energyTrail, {
+      minSize: 1.9, maxSize: 4.6, minLife: 0.16, maxLife: 0.40,
+      minAlpha: 0.55, maxAlpha: 1.0, stiffness: 2.0, damping: 1.4,
+      turbulence: 0.4
+    });
+    const rng = world.rng, B = G.Rig.B;
+    const hd = m.norm(m.sub(this.handR, this.elbowR));
+    const hp = { x: -hd.y, y: hd.x };
+    for (let i = 0; i < count; ++i) {
+      const t = (i + 0.5) / 5.0;
+      const jit = rng.range(-6.0, 6.0) * this.scale;
+      const p = m.add(m.add(a, m.mul(seg, t)), m.mul(hp, jit));
+      const v1 = rng.range(140.0, 260.0) * this.scale;
+      const v2 = rng.range(-40.0, 40.0) * this.scale;
+      const vel = { x: tangent.x * v1 + side.x * v2,
+        y: tangent.y * v1 + side.y * v2 };
+      const ax = rng.range(-30.0, 30.0);
+      const at = world.spawn(B.FARM_R, { x: ax, y: 0 }, mat);
+      at.oneShot = true; at.pos = p; at.vel = vel; at.heat = 1.0;
+      at.stun = 0.0; at.alpha = 1.0; at.size = at.baseSize;
+      at.age = at.maxLife * 0.05;
+    }
+    this.slashEmit += count;
+    this.arcPrevHand = { x: this.handR.x, y: this.handR.y };
+  };
+
   G.Body = { buildHumanoidAtoms, ellipsoid, localOf, alongBone };
 })(typeof self !== 'undefined' ? self : globalThis);
