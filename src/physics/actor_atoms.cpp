@@ -43,8 +43,8 @@ void buildHead(ActorAtomCloud& c) {
     float a = static_cast<float>(i) * 2.399963f;
     bool core = i < 9;
     float rnd = hash01(static_cast<std::uint32_t>(i * 7 + 1));
-    float rad = core ? 1.2f + 1.8f * rnd : 3.2f + 3.0f * rnd;
-    Vec2 off{std::cos(a) * rad, std::sin(a) * rad * 1.1f - 30.f};
+    float rad = core ? 1.2f + 1.6f * rnd : 2.8f + 2.6f * rnd;
+    Vec2 off{std::cos(a) * rad - 1.2f, std::sin(a) * rad * 1.05f - 1.6f};
     BodyAtom* at = addAtom(c, 2, core ? 2 : 3, core ? 46.f : 15.f,
                            core ? 9.f : 5.f, static_cast<float>(i) * 0.7f);
     if (at) at->localOffset = off;
@@ -59,11 +59,11 @@ void buildTorso(ActorAtomCloud& c, bool armor) {
     float v = hash01(static_cast<std::uint32_t>(i * 29 + 11));
     Vec2 off;
     if (i < 15) {
-      float sx = (i % 2 == 0 ? 1.f : -1.f) * (4.5f + 3.5f * u);
-      off = Vec2{sx, -21.f + 3.f * v};
+      float sx = (i % 2 == 0 ? 1.f : -1.f) * (5.f + 4.5f * u);
+      off = Vec2{sx, 0.5f + 3.f * v};
     } else {
-      float halfW = 7.5f - 1.8f * v;
-      off = Vec2{(u * 2.f - 1.f) * halfW, -20.f + 13.f * v};
+      float halfW = 8.2f - 1.8f * v;
+      off = Vec2{(u * 2.f - 1.f) * halfW, -2.f + 16.f * v};
     }
     BodyAtom* at = addAtom(c, 1, mat, 40.f, 10.f,
                            static_cast<float>(i) * 0.5f);
@@ -81,9 +81,7 @@ void buildLimb(ActorAtomCloud& c, Vec2 base, Vec2 mid, Vec2 end,
     Vec2 p = t <= 1.f ? base + (mid - base) * t : mid + (end - mid) * (t - 1.f);
     Vec2 jit{hash01(static_cast<std::uint32_t>(i * 5 + seed)) - 0.5f,
              hash01(static_cast<std::uint32_t>(i * 9 + seed * 3)) - 0.5f};
-    Vec2 anchor = bone == 3 ? (mid + end) * 0.5f
-                 : bone == 4 ? (mid + end) * 0.5f
-                 : bone == 5 ? (base + end) * 0.5f : (base + end) * 0.5f;
+    Vec2 anchor = bone == 5 || bone == 6 ? mid : (mid + end) * 0.5f;
     Vec2 off = p - anchor + jit * jitter;
     BodyAtom* at = addAtom(c, bone, mat, kLimbStiff, kLimbDamp,
                            static_cast<float>(i + seed) * 0.6f);
@@ -94,7 +92,8 @@ void buildLimb(ActorAtomCloud& c, Vec2 base, Vec2 mid, Vec2 end,
 // Шарф: 45 атомов вдоль ленты; низкая жёсткость — развеваются, сыплют искры.
 void buildScarf(ActorAtomCloud& c) {
   for (int i = 0; i < 45; ++i) {
-    float f = 5.f * static_cast<float>(i) / 44.f;
+    float f = static_cast<float>(ActorRig::kCapeSegs - 1) *
+              static_cast<float>(i) / 44.f;
     std::uint8_t mat = (i % 5 == 0) ? 5 : 0;
     BodyAtom* at = addAtom(c, 7, mat, 10.f, 4.5f,
                            static_cast<float>(i) * 0.31f);
@@ -125,26 +124,26 @@ Vec2 leadOf(const ActorRig& r, const BodyAtom& a) {
 // Целевая точка атома в мировых координатах.
 Vec2 targetOf(const ActorRig& r, const BodyAtom& a, float time) {
   Vec2 p{0.f, 0.f};
+  Vec2 off = a.localOffset * r.scale;
   switch (a.boneId) {
-    case 0: p = r.hip + a.localOffset; break;
-    case 1: p = r.chest + a.localOffset; break;
-    case 2: p = r.head + Vec2{a.localOffset.x,
-                              a.localOffset.y * 0.92f}; break;
-    case 3: p = (r.elbowL + r.handL) * 0.5f + a.localOffset; break;
-    case 4: p = (r.elbowR + r.handR) * 0.5f + a.localOffset; break;
-    case 5: p = (r.hip + r.footL) * 0.5f + a.localOffset; break;
-    case 6: p = (r.hip + r.footR) * 0.5f + a.localOffset; break;
+    case 0: p = r.hip + off; break;
+    case 1: p = r.chest + off; break;
+    case 2: p = r.head + off; break;
+    case 3: p = (r.elbowL + r.handL) * 0.5f + off; break;
+    case 4: p = (r.elbowR + r.handR) * 0.5f + off; break;
+    case 5: p = r.kneeL + off; break;
+    case 6: p = r.kneeR + off; break;
     case 7: {
       float f = a.link;
       int i = static_cast<int>(f);
-      if (i > ActorRig::kScarfSegs - 2) i = ActorRig::kScarfSegs - 2;
+      if (i > ActorRig::kCapeSegs - 2) i = ActorRig::kCapeSegs - 2;
       float t = f - static_cast<float>(i);
-      Vec2 seg = r.scarf[i] + (r.scarf[i + 1] - r.scarf[i]) * t;
-      Vec2 d = r.scarf[i + 1] - r.scarf[i];
+      Vec2 seg = r.cape[i] + (r.cape[i + 1] - r.cape[i]) * t;
+      Vec2 d = r.cape[i + 1] - r.cape[i];
       Vec2 side = core::norm(Vec2{-d.y, d.x});
       float jit = hash01(static_cast<std::uint32_t>(a.phase * 1000.f) + 13u) -
                   0.5f;
-      p = seg + side * (jit * 4.5f);
+      p = seg + side * (jit * 4.5f * r.scale);
       break;
     }
     default: {
@@ -193,13 +192,10 @@ void ActorAtomCloud::rebuild(const ActorRig& rig, bool hasArmor,
   gear = g;
   buildHead(*this);
   buildTorso(*this, hasArmor);
-  Vec2 shL = rig.chest + Vec2{-8.5f, -17.f};
-  Vec2 shR = rig.chest + Vec2{8.5f, -17.f};
-  buildLimb(*this, shL, rig.elbowL, rig.handL, 3, 14, 0, 5, 2.2f);
-  buildLimb(*this, shR, rig.elbowR, rig.handR, 4, 14, 0, 17, 2.2f);
-  Vec2 knee = Vec2{0.f, 11.f};
-  buildLimb(*this, rig.hip, rig.hip + knee, rig.footL, 5, 16, 1, 23, 3.0f);
-  buildLimb(*this, rig.hip, rig.hip + knee, rig.footR, 6, 16, 1, 29, 3.0f);
+  buildLimb(*this, rig.shoulderL, rig.elbowL, rig.handL, 3, 14, 0, 5, 2.2f);
+  buildLimb(*this, rig.shoulderR, rig.elbowR, rig.handR, 4, 14, 0, 17, 2.2f);
+  buildLimb(*this, rig.hip, rig.kneeL, rig.footL, 5, 16, 1, 23, 3.0f);
+  buildLimb(*this, rig.hip, rig.kneeR, rig.footR, 6, 16, 1, 29, 3.0f);
   buildScarf(*this);
   if (hasAxe) buildTool(*this);
   for (int i = 0; i < count; ++i) {

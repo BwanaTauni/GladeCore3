@@ -1,4 +1,4 @@
-"""glade_preview — стадия превью: 6 снимков 640x360 через сценарии game.
+"""glade_preview — стадия превью: 6 снимков FHD 1920x1080 через сценарии game.
 
 Запускает бинарник из config.json (previews.binary) со сценариями
 shot_glade..shot_night (без окна — программный путь), проверяет размер PNG
@@ -73,7 +73,7 @@ def stage(root) -> dict:
     shots_dir = root / pcfg.get("shots_dir", "detprof/reports/previews")
     shots_dir.mkdir(parents=True, exist_ok=True)
     files = pcfg.get("files", {})
-    expect = tuple(pcfg.get("expect_size", [640, 360]))
+    expect = tuple(pcfg.get("expect_size", [1920, 1080]))
     for scen in pcfg.get("scenarios", []):
         fname = files.get(scen, scen + ".png")
         res = _run_one(root, cfg, scen, shots_dir)

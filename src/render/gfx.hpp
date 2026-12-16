@@ -1,7 +1,7 @@
 #pragma once
-// gfx.hpp — слой рисования GladeCore: один кадр 640x360, два бэкенда окна.
-// Сцены и интерфейс зовут только gfx::*; растеризация общая (canvas.cpp),
-// окно/ввод — либо raylib (Windows/Linux с GPU), либо программный (без окна).
+// gfx.hpp — слой рисования GladeCore: логический кадр 640x360, буфер FHD 1920x1080,
+// два бэкенда окна. Сцены и интерфейс рисуют в логических координатах; зум (x3)
+// переводит их в пиксели буфера. Окно/ввод — raylib (GPU) или программный путь.
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -56,9 +56,13 @@ struct RectF {
   float h = 0.f;
 };
 
+// Логический кадр (640x360) — система координат сцен и интерфейса.
+constexpr int kLogicalW = 640;
+constexpr int kLogicalH = 360;
+
 struct Target {
-  int w = 640;
-  int h = 360;
+  int w = 1920;
+  int h = 1080;
 };
 
 struct Image {
@@ -108,7 +112,7 @@ bool keyDown(int k);
 bool keyPressed(int k);
 bool mouseDown(int button);        // 0 — ЛКМ, 1 — ПКМ
 bool mousePressed(int button);
-void mousePos(float& x, float& y); // координаты внутреннего кадра 640x360
+void mousePos(float& x, float& y); // координаты логического кадра 640x360
 
 // --- кадр ------------------------------------------------------------------
 Target& target();
@@ -126,10 +130,17 @@ void ring(int cx, int cy, int r, int t, Col c);
 void ellipse(int cx, int cy, int rx, int ry, Col c);
 void blit(const Image& img, int sx, int sy, int sw, int sh, int dx, int dy);
 void tintAll(float r, float g, float b, float a);
-Col readTarget(int x, int y);
+Col readTarget(int x, int y);              // пиксель буфера (физ. координаты)
 void writeTarget(int x, int y, Col c);
+void writeBlock(int x, int y, int w, int h, Col c);  // логический блок без смешивания
 bool exportPng(const std::string& path);
 void ensureCanvas(int w, int h);
+void configureCanvas(int w, int h);  // буфер FHD, зум логического кадра 640x360
+float zoom();                        // пикселей буфера на логический пиксель
+void logicalToPhys(float lx, float ly, float& px, float& py);
+void physToLogical(float px, float py, float& lx, float& ly);
+void beginPhysical();  // прямо рисовать в пикселях буфера (герой в натуральную величину)
+void endPhysical();
 const Image& canvasImage();
 
 }  // namespace gfx

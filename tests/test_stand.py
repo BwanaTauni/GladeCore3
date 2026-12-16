@@ -14,7 +14,7 @@ def test_config_normative_limits():
     assert cfg["limits"] == {"max_lines": 250, "max_line_width": 100,
                              "max_func_lines": 40}
     p = cfg["previews"]
-    assert p["expect_size"] == [640, 360]
+    assert p["expect_size"] == [1920, 1080]
     assert p["scenarios"] == ["shot_glade", "shot_chop", "shot_fall",
                               "shot_inventory", "shot_workbench",
                               "shot_night"]

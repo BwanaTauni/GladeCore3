@@ -63,11 +63,7 @@ void drawGroundPixels(const DrawCtx& c, int wx0, int wy0) {
     float wy = camY + static_cast<float>(y);
     for (int x = 0; x < 640; x += 2) {
       float wx = camX + static_cast<float>(x);
-      Col col = grassColorAt(wx, wy);
-      gfx::writeTarget(x, y, col);
-      gfx::writeTarget(x + 1, y, col);
-      gfx::writeTarget(x, y + 1, col);
-      gfx::writeTarget(x + 1, y + 1, col);
+      gfx::writeBlock(x, y, 2, 2, grassColorAt(wx, wy));
     }
   }
   (void)wx0;

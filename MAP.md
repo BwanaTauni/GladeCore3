@@ -1,4 +1,4 @@
-# MAP v3 | project=DetProf-stand | entry=- | loc=44/80
+# MAP v3 | project=DetProf-stand | entry=- | loc=49/80
 # legend: U=node E=edge A=asset | col2: *=под пломбой -=живой | col5: -> = без договорных стыков (техзона) | bud:- = бюджета нет
 U config detprof/config.py - 93 -> raid:off bud:- entry:no nb:seals,cli
 U seals detprof/seals.py - 200 -> raid:off bud:- entry:no nb:config,cli
@@ -30,8 +30,8 @@ U gtst detprof/glade_tests.py - 54 -> raid:off bud:- entry:no nb:gcfg
 U gprv detprof/glade_preview.py - 97 -> raid:off bud:- entry:no nb:gcfg
 U grpt detprof/glade_report.py - 59 -> raid:off bud:- entry:no nb:gcfg
 U gbench detprof/glade_bench.py - 80 -> raid:off bud:50 entry:yes nb:gcfg
-U arigh src/physics/actor_rig.hpp - 49 -> raid:off bud:- entry:no nb:-
-U arigc src/physics/actor_rig.cpp - 227 -> raid:off bud:- entry:no nb:-
+U arigh src/physics/actor_rig.hpp - 63 -> raid:off bud:- entry:no nb:-
+U arigc src/physics/actor_rig.cpp - 219 -> raid:off bud:- entry:no nb:-
 U ashade src/render/actor_shade.hpp - 24 -> raid:off bud:- entry:no nb:-
 U ashadec src/render/actor_shade.cpp - 104 -> raid:off bud:- entry:no nb:-
 E ashadec ashade 1 # свет фигуры: реализация -> заголовок
@@ -40,5 +40,10 @@ U adrawc src/render/actor_draw.cpp - 114 -> raid:off bud:- entry:no nb:-
 E adrawc adraw 1 # фигура по скелету: реализация -> заголовок
 E adrawc ashade 1 # свет фигуры: отрисовка -> расчёт света
 U aatom src/physics/actor_atoms.hpp - 44 -> raid:off bud:- entry:no nb:-
-U aatomc src/physics/actor_atoms.cpp - 235 -> raid:off bud:- entry:no nb:-
+U aatomc src/physics/actor_atoms.cpp - 231 -> raid:off bud:- entry:no nb:-
 E aatomc aatom 1 # облако атомов: реализация -> заголовок
+U apose src/physics/actor_pose.hpp - 39 -> raid:off bud:- entry:no nb:arigh
+U aposec src/physics/actor_pose.cpp - 109 -> raid:off bud:- entry:no nb:apose
+E aposec apose 1 # позы героя: реализация -> заголовок
+E arigc apose 1 # скелет собирает позы героя
+E arigh apose 1 # константы поз в заголовке рига

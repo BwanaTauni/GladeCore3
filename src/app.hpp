@@ -55,7 +55,7 @@ void handleInput(App& a, core::Command& cmd);
 // Шаг симуляции и физики на dt секунд.
 void update(App& a, const core::Command& cmd, float dt);
 
-// Кадр: мир + интерфейс (пишет во внутренний буфер 640x360).
+// Кадр: мир + интерфейс (логические 640x360 -> буфер FHD 1920x1080).
 void render(App& a);
 
 // Сценарии превью: --scenario shot_glade и т.п. Возвращает код выхода.

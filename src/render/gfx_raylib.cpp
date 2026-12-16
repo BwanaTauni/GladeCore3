@@ -1,5 +1,5 @@
-// gfx_raylib.cpp — бэкенд окна на raylib 5.5: показывает общий холст 640x360
-// с целым масштабом и nearest-фильтром, переводит ввод в общие коды gfx::Key.
+// gfx_raylib.cpp — бэкенд окна на raylib 5.5: показывает буфер FHD 1920x1080
+// с nearest-фильтром, центр логического кадра 640x360 и общие коды gfx::Key.
 #include "backends.hpp"
 
 #include <raylib.h>
@@ -16,14 +16,16 @@ namespace {
 Texture2D gTex{};
 bool gAlive = false;
 bool gTexReady = false;
-int gWinW = 1280;
-int gWinH = 720;
+int gWinW = 1920;
+int gWinH = 1080;
 float gMouseX = 0.f;
 float gMouseY = 0.f;
 bool gFullscreen = false;
-int gScale = 2;
+float gScale = 1.f;   // пикселей окна на пиксель буфера
 int gOffX = 0;
 int gOffY = 0;
+int gTexW = 0;
+int gTexH = 0;
 float gLastDt = 1.f / 60.f;
 
 int mapKey(int k) {
@@ -59,16 +61,32 @@ int mapKey(int k) {
   }
 }
 
+// Вписать буфер (target.w x target.h) в окно: масштаб по меньшей оси,
+// остаток — чёрные поля по центру.
 void recomputeScale() {
   int w = GetScreenWidth();
   int h = GetScreenHeight();
-  int s = w / 640;
-  int sy = h / 360;
-  if (sy < s) s = sy;
-  if (s < 1) s = 1;
-  gScale = s;
-  gOffX = (w - 640 * s) / 2;
-  gOffY = (h - 360 * s) / 2;
+  int bw = target().w > 0 ? target().w : kLogicalW;
+  int bh = target().h > 0 ? target().h : kLogicalH;
+  float sx = static_cast<float>(w) / static_cast<float>(bw);
+  float sy = static_cast<float>(h) / static_cast<float>(bh);
+  gScale = sx < sy ? sx : sy;
+  if (gScale < 0.05f) gScale = 0.05f;
+  gOffX = static_cast<int>(std::lround((static_cast<float>(w) - bw * gScale) * 0.5f));
+  gOffY = static_cast<int>(std::lround((static_cast<float>(h) - bh * gScale) * 0.5f));
+}
+
+// Загрузить (или пересоздать при смене размера) текстуру буфера.
+void ensureTexture(int bw, int bh) {
+  if (gTexReady && gTexW == bw && gTexH == bh) return;
+  if (gTexReady) UnloadTexture(gTex);
+  ::Image fresh = GenImageColor(bw, bh, BLACK);
+  gTex = LoadTextureFromImage(fresh);
+  UnloadImage(fresh);
+  SetTextureFilter(gTex, TEXTURE_FILTER_POINT);
+  gTexW = bw;
+  gTexH = bh;
+  gTexReady = true;
 }
 
 }  // namespace
@@ -81,11 +99,7 @@ bool init(const char* title, int winW, int winH) {
   InitWindow(winW, winH, title);
   if (!IsWindowReady()) return false;
   SetTargetFPS(144);
-  ::Image fresh = GenImageColor(640, 360, BLACK);
-  gTex = LoadTextureFromImage(fresh);
-  UnloadImage(fresh);
-  SetTextureFilter(gTex, TEXTURE_FILTER_POINT);
-  gTexReady = true;
+  ensureTexture(target().w, target().h);
   gAlive = true;
   recomputeScale();
   return true;
@@ -112,12 +126,14 @@ void toggleFullscreen() {
 
 void setVsync(bool on) { if (on) SetWindowState(FLAG_VSYNC_HINT); }
 
+// Курсор: окно -> пиксель буфера -> логический кадр 640x360 (как у интерфейса).
 void pollInput() {
   gLastDt = GetFrameTime();
   if (IsWindowResized()) recomputeScale();
   Vector2 m = GetMousePosition();
-  gMouseX = (m.x - static_cast<float>(gOffX)) / static_cast<float>(gScale);
-  gMouseY = (m.y - static_cast<float>(gOffY)) / static_cast<float>(gScale);
+  float bx = (m.x - static_cast<float>(gOffX)) / gScale;
+  float by = (m.y - static_cast<float>(gOffY)) / gScale;
+  physToLogical(bx, by, gMouseX, gMouseY);
 }
 
 float frameTime() {
@@ -152,16 +168,18 @@ void mousePos(float& x, float& y) {
 }
 
 void present() {
-  if (!gAlive || !gTexReady) return;
+  if (!gAlive) return;
   const gfx::Image& img = canvasImage();
-  if (img.w != 640 || img.h != 360 || img.px.empty()) return;
+  if (img.w <= 0 || img.h <= 0 || img.px.empty()) return;
+  ensureTexture(img.w, img.h);
+  if (!gTexReady) return;
   UpdateTexture(gTex, img.px.data());
   BeginDrawing();
   ClearBackground(BLACK);
-  Rectangle src{0.f, 0.f, 640.f, 360.f};
+  Rectangle src{0.f, 0.f, static_cast<float>(img.w), static_cast<float>(img.h)};
   Rectangle dst{static_cast<float>(gOffX), static_cast<float>(gOffY),
-                640.f * static_cast<float>(gScale),
-                360.f * static_cast<float>(gScale)};
+                static_cast<float>(img.w) * gScale,
+                static_cast<float>(img.h) * gScale};
   DrawTexturePro(gTex, src, dst, Vector2{0.f, 0.f}, 0.f, WHITE);
   EndDrawing();
 }

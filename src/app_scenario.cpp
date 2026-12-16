@@ -1,4 +1,4 @@
-// app_scenario.cpp — сценарии снимков 640x360: шесть кадров для отчёта стенда.
+// app_scenario.cpp — сценарии снимков FHD 1920x1080: шесть кадров для отчёта.
 #include <cmath>
 #include <cstdio>
 
@@ -37,11 +37,13 @@ void simTicks(App& a, int n, const Command& cmd) {
   for (int i = 0; i < n; ++i) update(a, cmd, 1.f / 60.f);
 }
 
+// Средняя яркость буфера кадра (каждый 4-й пиксель по обеим осям).
 float meanLuma() {
   double sum = 0.0;
   int n = 0;
-  for (int y = 0; y < 360; ++y) {
-    for (int x = 0; x < 640; ++x) {
+  const gfx::Target& t = gfx::target();
+  for (int y = 0; y < t.h; y += 4) {
+    for (int x = 0; x < t.w; x += 4) {
       gfx::Col c = gfx::readTarget(x, y);
       sum += 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
       ++n;

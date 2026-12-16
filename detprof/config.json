@@ -95,12 +95,12 @@
     "corecli": "build/linux/corecli"
   },
   "previews": {
-    "runner": "xvfb-run -a -s \"-screen 0 1280x720x24\"",
+    "runner": "xvfb-run -a -s \"-screen 0 1920x1080x24\"",
     "binary": "build/linux/game",
     "shots_dir": "detprof/reports/previews",
     "expect_size": [
-      640,
-      360
+      1920,
+      1080
     ],
     "scenarios": [
       "shot_glade",

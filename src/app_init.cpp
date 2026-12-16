@@ -72,8 +72,11 @@ bool init(App& a, int argc, char** argv, std::string& err) {
   a.fx.fxSeed = 777001ull;
   a.fx.wind.time = 12.5f;
   a.fx.wind.update(0.016f);
-  a.cam.halfW = static_cast<float>(a.ses.tun.internalW) * 0.5f;
-  a.cam.halfH = static_cast<float>(a.ses.tun.internalH) * 0.5f;
+  // Буфер кадра FHD из tuning; сцены и интерфейс рисуют в логических 640x360,
+  // поэтому камера держит ровно логический кадр (его зум растягивает в буфер).
+  gfx::configureCanvas(a.ses.tun.internalW, a.ses.tun.internalH);
+  a.cam.halfW = static_cast<float>(gfx::kLogicalW) * 0.5f;
+  a.cam.halfH = static_cast<float>(gfx::kLogicalH) * 0.5f;
   a.cam.snapTo(a.ses.player.pos, a.ses.world.boundsW, a.ses.world.boundsH);
   a.playTime = 0.f;
   a.hintTimer = 0.f;

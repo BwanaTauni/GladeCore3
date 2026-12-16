@@ -68,8 +68,10 @@ def test_tuning_values():
     assert t["inventory"]["backpack_rows"] == 3
     assert t["inventory"]["hotbar"] == 9
     assert t["day"]["length_s"] == 240.0
-    assert t["screen"]["internal_w"] == 640
-    assert t["screen"]["internal_h"] == 360
+    assert t["screen"]["internal_w"] == 1920
+    assert t["screen"]["internal_h"] == 1080
+    assert t["screen"]["window_w"] == 1920
+    assert t["screen"]["window_h"] == 1080
 
 
 def test_font_glyphs():

@@ -1,4 +1,4 @@
-// main.cpp — точка входа GladeCore: окно игры или сценарий снимка 640x360.
+// main.cpp — точка входа GladeCore: окно игры или сценарий снимка FHD 1920x1080.
 #include <cstdio>
 #include <string>
 
