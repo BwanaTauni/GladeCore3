@@ -127,6 +127,7 @@ void HumanoidRig::reset(Vec2 startPos) {
   strikeHit = false; stepL = stepR = false; plantedL = plantedR = false;
   hitFired = false; settledT = 0.0;
   hitJolt = 0.0; slashEmit = 0.0; arcPrevValid = false;
+  returning = false; returnT = 0.0; returnFromX = homeX;
   Pose p = keyToPose(evalIdlePose(0.0));
   worldJoint(*this, p);
   for (int i = 0; i < kTailSegs; ++i)
@@ -142,6 +143,16 @@ void HumanoidRig::setState(int s) {
   hitFired = false;
   strikeHit = false;
   lungeVel = 0.0;
+  // После бега, удара, рывка или полёта — плавно вернуться в домашнюю стойку.
+  if (s == RIG_IDLE && (prev == RIG_RUN || prev == RIG_STRIKE ||
+                        prev == RIG_DASH || prev == RIG_KNOCKBACK)) {
+    returnFromX = pos.x;
+    returnT = 0.0;
+    returning = true;
+    pos.y = groundY;
+    face = 1.0;
+    idleT = 0.0;
+  }
   if (s == RIG_STRIKE) {
     if (prev != RIG_STRIKE) comboIndex = 0;
     strikeU = 0.0;
@@ -200,6 +211,7 @@ void HumanoidRig::update(double dt, const Wind& wind, double time) {
   dt = clampd(dt, 0.0001, 0.05);
   stateT += dt;
   idleT += dt;
+  stepHomeReturn(dt);
   stepL = stepR = false;
   strikeHit = false;
   if (state != RIG_STRIKE && state != RIG_DASH) lungeVel = 0.0;
@@ -216,6 +228,11 @@ void HumanoidRig::update(double dt, const Wind& wind, double time) {
     p = keyToPose(evalIdlePose(idleT));
   }
   worldJoint(*this, p);
+  if (state == RIG_IDLE) {  // обе стопы на groundY: чистая боевая стойка
+    footL.y = groundY; footR.y = groundY;
+    ankleL.y = groundY - kAnkleH * scale;
+    ankleR.y = ankleL.y;
+  }
   if (hitJolt > 0.0) {  // микро-отдача кисти и плеча: ноги на земле
     double k = (hitJolt / kJoltDur) * scale;
     Vec2 off{-face * 5.5 * k, 1.5 * k};

@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0b1016">
 <title>Поляна духов — песочница атомов</title>
 <style>
@@ -50,6 +51,11 @@
   .btn.knock { border-color: rgba(255, 207, 110, 0.5); color: var(--warm); }
   .btn.hot { border-color: rgba(255, 122, 77, 0.55); color: var(--hot); }
   .btn.gust { border-color: rgba(122, 224, 255, 0.45); color: var(--accent); }
+  .btn.on {
+    background: rgba(122, 224, 255, 0.20); border-color: var(--accent);
+    color: #eaf9ff;
+  }
+  .row-label { color: var(--dim); font-size: 12px; font-weight: 600; }
   .btn:active, .tab:active { background: rgba(122, 224, 255, 0.22); }
   .scale-box {
     display: flex; align-items: center; gap: 10px; flex: 1 1 220px;
@@ -61,7 +67,10 @@
     flex: 1 1 auto; min-width: 90px; accent-color: var(--accent);
     height: 32px;
   }
-  #scale-val { color: var(--ink); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: right; }
+  #scale-val {
+    color: var(--ink); font-variant-numeric: tabular-nums;
+    min-width: 3.4em; text-align: right;
+  }
   #status { color: var(--dim); font-size: 12px; text-align: center; }
   @media (min-width: 760px) {
     #panel { padding: 12px 20px; }
@@ -71,7 +80,8 @@
 </head>
 <body>
 <div id="app">
-  <canvas id="stage" aria-label="Песочница атомов: дух, трава, дерево и монстр"></canvas>
+  <canvas id="stage"
+          aria-label="Песочница атомов: дух, трава, дерево и монстр"></canvas>
   <div id="panel">
     <div class="row">
       <div class="tabs" role="tablist" aria-label="Режим героя">
@@ -89,6 +99,12 @@
       <button id="btn-dash" class="btn gust">Рывок (Dash)</button>
       <button id="btn-knock" class="btn knock">Пендаль босса</button>
       <button id="btn-gust" class="btn gust">Порыв ветра</button>
+    </div>
+    <div class="row">
+      <span class="row-label">Пауза / Шаг (+1)</span>
+      <button id="btn-pause" class="btn">Пауза</button>
+      <button id="btn-step" class="btn">Шаг (+1)</button>
+      <button id="btn-film" class="btn">Слайды (Filmstrip)</button>
     </div>
     <div id="status">загрузка…</div>
   </div>

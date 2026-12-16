@@ -12,9 +12,16 @@ enum RigState : int {
   RIG_IDLE = 0, RIG_RUN = 1, RIG_STRIKE = 2, RIG_KNOCKBACK = 3, RIG_DASH = 4
 };
 
+// Плавный возврат в домашнюю стойку: easeOutCubic без перелёта.
+inline double easeOutCubic(double t) {
+  double u = 1.0 - clampd(t, 0.0, 1.0);
+  return 1.0 - u * u * u;
+}
+
 struct HumanoidRig {
   static constexpr int kTailSegs = 4;
   static constexpr int kBoneCount = 16;
+  static constexpr double kReturnDur = 0.28;
   enum BoneId {
     B_PELVIS = 0, B_CHEST, B_NECK, B_HEAD,
     B_UARM_L, B_UARM_R, B_FARM_L, B_FARM_R,
@@ -47,6 +54,12 @@ struct HumanoidRig {
   double knockU = 0.0;         // 0..1 фаза отбрасывания для позы
   double knockTotal = 0.0;     // оценка полной длительности отбрасывания
   double moveSpeed = 190.0;    // скорость бега (копия runSpeed для сцены)
+  float homeX = 140.0f;         // домашняя точка стойки (лицом вправо)
+  double groundY = 0.0;        // плоскость земли для посадки стоп
+  double returnT = 0.0;        // время плавного возврата домой, с
+  double returnFromX = 0.0;    // x, откуда начался возврат
+  bool returning = false;      // идёт возврат в домашнюю стойку
+  bool homeGlide = true;       // выключается при покадровом аудите поз
   bool strikeHit = false;      // кадр попадания (сбрасывает сцена)
   bool stepL = false;          // кадр постановки левой ступни
   bool stepR = false;          // кадр постановки правой ступни
@@ -77,6 +90,15 @@ struct HumanoidRig {
   void emitSlashArc(AtomWorld& world);
   void update(double dt, const Wind& wind, double time);
   void buildAtoms(AtomWorld& world, Rng& rng);
+  // Возврат домой за 0.28 с: easeOutCubic, обе стопы на groundY.
+  void stepHomeReturn(double dt) {
+    if (!returning || !homeGlide) return;
+    returnT += dt;
+    double t = clampd(returnT / kReturnDur, 0.0, 1.0);
+    pos.x = lerpd(returnFromX, homeX, easeOutCubic(t));
+    pos.y = groundY;
+    if (t >= 1.0) { pos.x = homeX; returning = false; }
+  }
 };
 
 }  // namespace phys // end

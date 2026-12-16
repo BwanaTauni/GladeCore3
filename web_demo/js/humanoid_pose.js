@@ -30,7 +30,20 @@
     const half = m.clampd(l * 0.5, 0, thigh * 0.98);
     const b = Math.sqrt(Math.max(0, thigh * thigh - half * half));
     const mid = m.mul(m.add(hip, ankle), 0.5);
-    return { x: mid.x + n.y * b, y: mid.y - n.x * b };
+    return { x: mid.x - n.y * b, y: mid.y + n.x * b };
+  }
+
+  // Критически демпфированная пружина (zeta=1.05): таз без качки прижат
+  // к опорной стопе на groundY = 0 (зеркало humanoid_pose.cpp).
+  function settleToGround(r) {
+    if (r.state === RIG.KNOCKBACK) return;
+    const planted = Math.max(r.footL.y, r.footR.y);
+    const dy = -planted * G.PoseLib.critSpring(0.55, 1.05);
+    if (Math.abs(dy) < 1e-9) return;
+    const keys = ['pelvis', 'chest', 'neck', 'head', 'headTip', 'shoulderL',
+      'shoulderR', 'elbowL', 'elbowR', 'handL', 'handR', 'hipL', 'hipR',
+      'kneeL', 'kneeR', 'ankleL', 'ankleR', 'footL', 'footR'];
+    for (const k of keys) r[k].y += dy;
   }
 
   function elbowAt(sh, hand, upper) {
@@ -102,6 +115,7 @@
     r.ankleL = { x: r.footL.x, y: r.footL.y - kAnkleH * s };
     r.kneeR = kneeAt(r.hipR, r.ankleR, kThigh * s);
     r.kneeL = kneeAt(r.hipL, r.ankleL, kThigh * s);
+    settleToGround(r);
   }
 
   function rotateBody(r) {

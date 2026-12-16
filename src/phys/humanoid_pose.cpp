@@ -28,7 +28,21 @@ Vec2 kneeAt(Vec2 hip, Vec2 ankle, double thigh) {
   Vec2 n = l > 1e-6 ? d * (1.0 / l) : Vec2{0.0, 1.0};
   double half = clampd(l * 0.5, 0.0, thigh * 0.98);
   double b = std::sqrt(std::max(0.0, thigh * thigh - half * half));
-  return (hip + ankle) * 0.5 + Vec2{n.y, -n.x} * b;
+  return (hip + ankle) * 0.5 + Vec2{-n.y, n.x} * b;
+}
+
+// Критически демпфированная пружина (zeta=1.05): таз и корпус без качки
+// прижаты к опорной стопе на groundY = 0 — «пьяного» завала назад нет.
+void settleToGround(HumanoidRig& r) {
+  if (r.state == RIG_KNOCKBACK) return;
+  double planted = r.footL.y > r.footR.y ? r.footL.y : r.footR.y;
+  double dy = -planted * critSpring(0.55, 1.05);
+  if (std::fabs(dy) < 1e-9) return;
+  Vec2* pts[] = {&r.pelvis, &r.chest, &r.neck, &r.head, &r.headTip,
+                 &r.shoulderL, &r.shoulderR, &r.elbowL, &r.elbowR,
+                 &r.handL, &r.handR, &r.hipL, &r.hipR, &r.kneeL,
+                 &r.kneeR, &r.ankleL, &r.ankleR, &r.footL, &r.footR};
+  for (Vec2* v : pts) v->y += dy;
 }
 
 // Локоть: сгиб наружу-назад от оси плечо—кисть.
@@ -119,6 +133,7 @@ void worldJoint(HumanoidRig& r, const Pose& p) {
   r.ankleL = r.footL + Vec2{0.0, -kAnkleH * s};
   r.kneeR = kneeAt(r.hipR, r.ankleR, kThigh * s);
   r.kneeL = kneeAt(r.hipL, r.ankleL, kThigh * s);
+  settleToGround(r);
 }
 
 void rotateBody(HumanoidRig& r) {

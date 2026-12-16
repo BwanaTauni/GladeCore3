@@ -54,10 +54,10 @@ U pmath src/phys/math2d.hpp - 114 -> raid:off bud:- entry:no nb:-
 U pmat src/phys/materials.hpp - 163 -> raid:off bud:- entry:no nb:-
 U pawh src/phys/atom_world.hpp - 68 -> raid:off bud:- entry:no nb:-
 U pawc src/phys/atom_world.cpp - 207 -> raid:off bud:- entry:no nb:-
-U prigh src/phys/humanoid_rig.hpp - 82 -> raid:off bud:- entry:no nb:-
-U prigc src/phys/humanoid_rig.cpp - 233 -> raid:off bud:- entry:no nb:-
+U prigh src/phys/humanoid_rig.hpp - 104 -> raid:off bud:- entry:no nb:-
+U prigc src/phys/humanoid_rig.cpp - 250 -> raid:off bud:- entry:no nb:-
 U pposh src/phys/humanoid_pose.hpp - 48 -> raid:off bud:- entry:no nb:-
-U pposc src/phys/humanoid_pose.cpp - 171 -> raid:off bud:- entry:no nb:-
+U pposc src/phys/humanoid_pose.cpp - 186 -> raid:off bud:- entry:no nb:-
 U pbdyh src/phys/humanoid_body.hpp - 12 -> raid:off bud:- entry:no nb:-
 U pbdyc src/phys/humanoid_body.cpp - 216 -> raid:off bud:- entry:no nb:-
 U pgrsh src/phys/grass_field.hpp - 47 -> raid:off bud:- entry:no nb:-
@@ -72,8 +72,8 @@ U psbh src/phys/sandbox_scene.hpp - 62 -> raid:off bud:- entry:no nb:-
 U psbc src/phys/sandbox_scene.cpp - 227 -> raid:off bud:- entry:no nb:-
 U pexh src/phys/sandbox_export.hpp - 13 -> raid:off bud:- entry:no nb:-
 U pexc src/phys/sandbox_export.cpp - 203 -> raid:off bud:- entry:no nb:-
-U tsbx tests/test_sandbox.cpp - 30 -> raid:off bud:- entry:no nb:-
+U tsbx tests/test_sandbox.cpp - 96 -> raid:off bud:- entry:no nb:-
 U pplh src/phys/pose_library.hpp - 42 -> raid:off bud:- entry:no nb:-
 U pplc src/phys/pose_library.cpp - 209 -> raid:off bud:- entry:no nb:-
-U pplt src/phys/pose_library_tables.hpp - 65 -> raid:off bud:- entry:no nb:-
+U pplt src/phys/pose_library_tables.hpp - 66 -> raid:off bud:- entry:no nb:-
 U tfeel tests/test_sandbox_feel.hpp - 181 -> raid:off bud:- entry:no nb:-
