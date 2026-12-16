@@ -12,8 +12,9 @@ using core::Vec2;
 namespace {
 
 constexpr float kPi = 3.1415927f;
-constexpr float kCapeSeg = 12.f;       // сегмент плаща (12.0 * scale)
-constexpr float kDraft = 30.f;         // восходящая тяга тёплого воздуха
+constexpr float kPxPerUnit = 3.f;      // 1 логический px мира = 3 px буфера FHD
+constexpr float kCapeSeg = 12.f / kPxPerUnit;  // сегмент плаща: 12 px * scale
+constexpr float kDraft = 10.f;         // восходящая тяга тёплого воздуха (покой)
 constexpr float kNominal = 95.f;       // номинальная скорость бега
 constexpr float kRecoilHit = 68.f;
 constexpr float kPlantLift = 0.35f;    // порог опоры ступни (в базовых единицах)
@@ -88,12 +89,14 @@ void stepCape(ActorRig& r, const Wind& wind, float dt) {
   r.cape[0] = r.chest + Vec2{-r.face * 2.2f * s, kCapePin * s};
   r.capeVel[0] = Vec2{0.f, 0.f};
   float t = wind.time;
+  float draft = kDraft + 0.2f * core::len(r.prevVel);  // бег поднимает плащ
+  float waveAmp = 2.6f + 0.03f * core::len(r.prevVel);
   for (int i = 1; i < ActorRig::kCapeSegs; ++i) {
     float fi = static_cast<float>(i) / static_cast<float>(ActorRig::kCapeSegs - 1);
-    Vec2 w = wind.at(r.cape[i], wind.time) * (0.35f + 0.5f * fi);
-    Vec2 wave{std::sin(t * 3.4f - fi * 4.2f) * 15.f * fi * s, 0.f};
+    Vec2 w = wind.at(r.cape[i], wind.time) * (0.22f + 0.35f * fi);
+    Vec2 wave{std::sin(t * 3.4f - fi * 4.2f) * waveAmp * fi, 0.f};
     Vec2 want = w + wave - r.prevVel * (0.42f + 0.25f * fi) +
-                Vec2{-r.face * 6.f * fi * s, -kDraft * fi * s};
+                Vec2{-r.face * 5.f * fi * s, -draft * fi * s};
     r.capeVel[i] = core::damp(r.capeVel[i], want, 9.f, dt);
     r.cape[i] = r.cape[i] + r.capeVel[i] * dt;
   }
@@ -155,7 +158,7 @@ void resetJoints(ActorRig& r, Vec2 startPos) {
   Vec2 pin = r.chest + Vec2{-r.face * 2.2f * s, kCapePin * s};
   for (int i = 0; i < ActorRig::kCapeSegs; ++i) {
     float k = static_cast<float>(i);
-    r.cape[i] = pin + Vec2{-r.face * seg * 0.55f * k, seg * 0.55f * k};
+    r.cape[i] = pin + Vec2{-r.face * seg * 0.42f * k, seg * 0.9f * k};
     r.capeVel[i] = Vec2{0.f, 0.f};
   }
 }

@@ -20,6 +20,11 @@ float smooth01(float t) {
   return t * t * (3.f - 2.f * t);
 }
 
+// Кисть по углу от плеча: вперёд = +x, вниз = +y; длина руки <= 17.
+Vec2 armPoint(Vec2 sh, float ang, float reach) {
+  return sh + Vec2{std::cos(ang) * reach, std::sin(ang) * reach};
+}
+
 }  // namespace
 
 void poseIdle(float t, Pose& p) {
@@ -31,9 +36,11 @@ void poseIdle(float t, Pose& p) {
   p.head = p.chest + Vec2{1.6f, -kHeadUp - 0.5f * breath};
   p.footR = Vec2{4.2f + sway * 0.3f, 0.f};
   p.footL = Vec2{-3.6f - sway * 0.2f, 0.f};
-  p.handR = Vec2{11.2f, 3.2f + 0.9f * guard};
-  p.handL = Vec2{5.8f, 5.2f + 0.7f * std::sin(t * 1.55f + 2.1f)};
-  p.swing = kSwingIdle + 0.12f * guard;
+  Vec2 shR{kShoulderHalf + 0.6f, kShoulderDown};
+  Vec2 shL{-kShoulderHalf - 0.6f, kShoulderDown};
+  p.handR = armPoint(shR, 0.29f + 0.05f * guard, 12.6f);
+  p.handL = armPoint(shL, 1.24f + 0.07f * std::sin(t * 1.55f + 2.1f), 12.8f);
+  p.swing = 0.25f + 0.06f * guard;
 }
 
 void poseRun(float g, float amp, Pose& p) {
@@ -47,10 +54,12 @@ void poseRun(float g, float amp, Pose& p) {
   p.footR = Vec2{sR * stride, -std::max(0.f, std::cos(g)) * lift};
   p.chest = p.hip + Vec2{2.6f + 2.2f * amp, -kChestUp + 0.6f};
   p.head = p.chest + Vec2{1.4f + 1.2f * amp, -kHeadUp};
-  float aR = -sR * amp, aL = -sL * amp;
-  p.handR = Vec2{4.5f + 8.5f * aR, 4.5f - 3.4f * std::fabs(aR)};
-  p.handL = Vec2{4.5f + 8.5f * aL, 4.5f - 3.4f * std::fabs(aL)};
-  p.swing = kSwingIdle + 0.5f;
+  Vec2 shR{kShoulderHalf + 0.6f, kShoulderDown};
+  Vec2 shL{-kShoulderHalf - 0.6f, kShoulderDown};
+  float sw = 0.82f * amp;
+  p.handR = armPoint(shR, 1.32f + sw * sR, 14.0f);
+  p.handL = armPoint(shL, 1.32f - sw * sR, 14.0f);
+  p.swing = -0.55f;
 }
 
 void poseChop(float u, Pose& p) {
@@ -81,10 +90,10 @@ void poseChop(float u, Pose& p) {
   p.footR = Vec2{4.2f + step, 0.f};
   p.footL = Vec2{-3.6f - step * 0.5f, 0.f};
   Vec2 dir = core::fromAngle(angle);
+  Vec2 shR{kShoulderHalf * 0.85f + 1.0f, kShoulderDown};
   p.swing = angle;
-  p.handR = Vec2{kShoulderHalf * 0.85f + 1.0f + dir.x * reach,
-                 kShoulderDown + dir.y * reach};
-  p.handL = Vec2{p.handR.x - dir.x * 3.0f + 1.6f, p.handR.y - dir.y * 3.0f + 2.2f};
+  p.handR = shR + dir * reach;
+  p.handL = p.handR - dir * 3.0f + Vec2{1.6f, 2.2f};
 }
 
 namespace {
