@@ -1,11 +1,17 @@
 {
-  "cmd": "brief",
-  "ts": "2026-12-16T03:46:39+00:00",
+  "cmd": "run",
+  "ts": "2026-12-16T05:16:40+00:00",
   "seal_id": "DAF21D70 - Heydieles - Rabisu",
-  "gates": {},
-  "color": "GREEN",
+  "gates": {
+    "G1": "ok",
+    "G2": "ok",
+    "G3": "skip",
+    "G4": "skip",
+    "G5": "skip"
+  },
+  "color": "YELLOW",
   "status": "OK",
-  "next": "правка только allow-файлов; «Откат» — restore",
+  "next": "см. статусы рубежей в gates",
   "warnings": [],
-  "wall_ms": 262
+  "wall_ms": 344
 }

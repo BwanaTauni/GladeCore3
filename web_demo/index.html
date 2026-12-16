@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1016">
+<title>Поляна духов — песочница атомов</title>
+<style>
+  :root {
+    --bg: #0b1016;
+    --panel: rgba(16, 26, 34, 0.92);
+    --line: rgba(120, 180, 210, 0.22);
+    --ink: #d7e6ef;
+    --dim: #8fa6b6;
+    --accent: #7ae0ff;
+    --warm: #ffcf6e;
+    --hot: #ff7a4d;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden; touch-action: manipulation; user-select: none;
+  }
+  #app {
+    display: flex; flex-direction: column; height: 100dvh; width: 100vw;
+  }
+  #stage {
+    flex: 1 1 auto; width: 100%; min-height: 0; display: block;
+    background: #0b1016;
+  }
+  #panel {
+    flex: 0 0 auto; background: var(--panel); border-top: 1px solid var(--line);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tabs { display: flex; gap: 6px; flex: 1 1 240px; min-width: 0; }
+  .tab, .btn {
+    appearance: none; border: 1px solid var(--line); border-radius: 10px;
+    background: rgba(120, 180, 210, 0.08); color: var(--ink);
+    font: inherit; font-weight: 600; padding: 10px 12px; cursor: pointer;
+    min-height: 44px; white-space: nowrap; transition: background 0.15s, border-color 0.15s;
+  }
+  .tab { flex: 1 1 0; text-align: center; }
+  .tab.on {
+    background: rgba(122, 224, 255, 0.18); border-color: var(--accent);
+    color: #eaf9ff; box-shadow: 0 0 0 1px rgba(122, 224, 255, 0.35) inset;
+  }
+  .btn.knock { border-color: rgba(255, 207, 110, 0.5); color: var(--warm); }
+  .btn.hot { border-color: rgba(255, 122, 77, 0.55); color: var(--hot); }
+  .btn.gust { border-color: rgba(122, 224, 255, 0.45); color: var(--accent); }
+  .btn:active, .tab:active { background: rgba(122, 224, 255, 0.22); }
+  .scale-box {
+    display: flex; align-items: center; gap: 10px; flex: 1 1 220px;
+    border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px;
+    background: rgba(120, 180, 210, 0.06);
+  }
+  .scale-box label { color: var(--dim); font-weight: 600; white-space: nowrap; }
+  input[type=range] {
+    flex: 1 1 auto; min-width: 90px; accent-color: var(--accent);
+    height: 32px;
+  }
+  #scale-val { color: var(--ink); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: right; }
+  #status { color: var(--dim); font-size: 12px; text-align: center; }
+  @media (min-width: 760px) {
+    #panel { padding: 12px 20px; }
+    .tab { flex: 0 1 140px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="stage" aria-label="Песочница атомов: дух, трава, дерево и монстр"></canvas>
+  <div id="panel">
+    <div class="row">
+      <div class="tabs" role="tablist" aria-label="Режим героя">
+        <button class="tab on" data-mode="idle" role="tab">Покой</button>
+        <button class="tab" data-mode="run" role="tab">Бег</button>
+        <button class="tab" data-mode="strike" role="tab">Удар</button>
+      </div>
+      <div class="scale-box">
+        <label for="scale">Масштаб</label>
+        <input id="scale" type="range" min="0.35" max="1.15" step="0.01" value="1">
+        <span id="scale-val">1.00x</span>
+      </div>
+    </div>
+    <div class="row">
+      <button id="btn-knock" class="btn knock">Пендаль босса</button>
+      <button id="btn-gust" class="btn gust">Порыв ветра</button>
+      <button id="btn-hit" class="btn hot">Удар по монстру</button>
+    </div>
+    <div id="status">загрузка…</div>
+  </div>
+</div>
+<script src="js/math2d.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/atom_world.js"></script>
+<script src="js/humanoid_pose.js"></script>
+<script src="js/humanoid_rig.js"></script>
+<script src="js/humanoid_body.js"></script>
+<script src="js/grass_field.js"></script>
+<script src="js/atomic_tree.js"></script>
+<script src="js/atomic_mesh.js"></script>
+<script src="js/atomic_monster.js"></script>
+<script src="js/sandbox_scene.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# MAP v3 | project=DetProf-stand | entry=- | loc=54/80
+# MAP v3 | project=DetProf-stand | entry=- | loc=80/80
 # legend: U=node E=edge A=asset | col2: *=под пломбой -=живой | col5: -> = без договорных стыков (техзона) | bud:- = бюджета нет
 U config detprof/config.py - 93 -> raid:off bud:- entry:no nb:seals,cli
 U seals detprof/seals.py - 200 -> raid:off bud:- entry:no nb:config,cli
@@ -52,3 +52,29 @@ U aposec src/physics/actor_pose.cpp - 118 -> raid:off bud:- entry:no nb:apose
 E aposec apose 1 # позы героя: реализация -> заголовок
 E arigc apose 1 # скелет собирает позы героя
 E arigh apose 1 # константы поз в заголовке рига
+U pmath src/phys/math2d.hpp - 114 -> raid:off bud:- entry:no nb:-
+U pmat src/phys/materials.hpp - 163 -> raid:off bud:- entry:no nb:-
+U pawh src/phys/atom_world.hpp - 67 -> raid:off bud:- entry:no nb:-
+U pawc src/phys/atom_world.cpp - 200 -> raid:off bud:- entry:no nb:-
+U prigh src/phys/humanoid_rig.hpp - 62 -> raid:off bud:- entry:no nb:-
+U prigc src/phys/humanoid_rig.cpp - 179 -> raid:off bud:- entry:no nb:-
+U pposh src/phys/humanoid_pose.hpp - 46 -> raid:off bud:- entry:no nb:-
+U pposc src/phys/humanoid_pose.cpp - 203 -> raid:off bud:- entry:no nb:-
+U pbdyh src/phys/humanoid_body.hpp - 12 -> raid:off bud:- entry:no nb:-
+U pbdyc src/phys/humanoid_body.cpp - 181 -> raid:off bud:- entry:no nb:-
+U pgrsh src/phys/grass_field.hpp - 47 -> raid:off bud:- entry:no nb:-
+U pgrsc src/phys/grass_field.cpp - 105 -> raid:off bud:- entry:no nb:-
+U ptrh src/phys/atomic_tree.hpp - 65 -> raid:off bud:- entry:no nb:-
+U ptrc src/phys/atomic_tree.cpp - 188 -> raid:off bud:- entry:no nb:-
+U pmsh src/phys/atomic_mesh.hpp - 43 -> raid:off bud:- entry:no nb:-
+U pmsc src/phys/atomic_mesh.cpp - 144 -> raid:off bud:- entry:no nb:-
+U pmnh src/phys/atomic_monster.hpp - 37 -> raid:off bud:- entry:no nb:-
+U pmnc src/phys/atomic_monster.cpp - 122 -> raid:off bud:- entry:no nb:-
+U psbh src/phys/sandbox_scene.hpp - 48 -> raid:off bud:- entry:no nb:-
+U psbc src/phys/sandbox_scene.cpp - 122 -> raid:off bud:- entry:no nb:-
+U pexh src/phys/sandbox_export.hpp - 13 -> raid:off bud:- entry:no nb:-
+U pexc src/phys/sandbox_export.cpp - 199 -> raid:off bud:- entry:no nb:-
+U tsbx tests/test_sandbox.cpp - 22 -> raid:off bud:- entry:no nb:-
+U tsbxu tests/test_sandbox_util.hpp - 66 -> raid:off bud:- entry:no nb:-
+U tsbxc tests/test_sandbox_checks.hpp - 128 -> raid:off bud:- entry:no nb:-
+U tsbxc2 tests/test_sandbox_checks2.hpp - 90 -> raid:off bud:- entry:no nb:-
