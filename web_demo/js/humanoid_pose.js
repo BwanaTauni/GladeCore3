@@ -211,7 +211,8 @@
     r.plantedR = pr;
   }
 
-  G.Pose = { kHipH, kSpine, kNeck, kHeadUp, kShoulderHalf, kTailSeg, kStrikeDur };
+  G.Pose = { kHipH, kSpine, kNeck, kHeadUp, kShoulderHalf, kTailSeg,
+    kStrikeDur, kThigh, kAnkleH, kUpperArm, kHipHalf, kShoulderDrop };
   G.Pose.kneeAt = kneeAt;
   G.Pose.elbowAt = elbowAt;
   G.Pose.poseIdle = poseIdle;

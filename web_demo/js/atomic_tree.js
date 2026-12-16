@@ -94,7 +94,7 @@
       this.leanVel += d.x * force * 0.010 * arm;
       this.bendVel += d.x * force * 0.006 * arm;
       this.hitFlash = 1.0;
-      const drop = Math.round(m.clampd(force * 0.02, 2.0, 16.0));
+      const drop = Math.max(0, Math.min(16, Math.floor(m.clampd(force * 0.02, 2.0, 16.0))));
       for (let k = 0; k < drop; ++k) {
         for (const s of this.shed) {
           if (s.active) continue;

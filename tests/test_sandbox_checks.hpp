@@ -36,7 +36,7 @@ inline void checkStability(SandboxScene& sc) {
     if (a.active && (!std::isfinite(a.pos.x) || !std::isfinite(a.pos.y)))
       ++bad;
   expect(bad == 0, "покой 20 с: все числа конечны");
-  expect(std::fabs(sc.hero.pos.x - 200.0) < 1.0, "герой стоит на месте");
+  expect(std::fabs(sc.hero.pos.x - 140.0) < 1.0, "герой стоит на месте");
   expect(std::fabs(sc.hero.head.y) > 120.0 && std::fabs(sc.hero.head.y) < 220.0,
          "рост героя около 190");
 }

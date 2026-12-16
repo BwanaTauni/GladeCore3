@@ -10,32 +10,26 @@
 
   // Кнопки режимов: активная подсвечивается, остальные гаснут.
   function setModeActive(sc, mode) {
-    for (const m of ['idle', 'run', 'strike']) {
-      const b = $('btn-' + m);
-      if (b) b.classList.toggle('on', m === mode);
-    }
     document.querySelectorAll('[data-mode]').forEach((el) => {
       el.classList.toggle('on', el.dataset.mode === mode);
     });
     if (mode === 'idle') sc.setMode(0);
     if (mode === 'run') sc.setMode(1);
-    if (mode === 'strike') sc.setMode(2);
   }
 
   // Подписи кнопок и ползунка — по-русски, коротко.
   function bindControls(sc) {
     const tabs = document.querySelectorAll('[data-mode]');
     tabs.forEach((el) => {
-      el.addEventListener('click', () => setModeActive(sc, el.dataset.mode));
-    });
-    $('btn-knock').addEventListener('click', () => {
-      sc.knockback();
-      document.querySelectorAll('[data-mode]').forEach((el) => {
-        el.classList.toggle('on', el.dataset.mode === 'idle');
+      el.addEventListener('click', () => {
+        // Повторное нажатие «Комбо» докидывает следующий удар в цепочку.
+        if (el.dataset.mode === 'combo') sc.comboStrike();
+        setModeActive(sc, el.dataset.mode);
       });
     });
+    $('btn-dash').addEventListener('click', () => sc.dash());
+    $('btn-knock').addEventListener('click', () => sc.knockback());
     $('btn-gust').addEventListener('click', () => sc.gust());
-    $('btn-hit').addEventListener('click', () => sc.hitMonster());
     const slider = $('scale');
     const scaleOut = $('scale-val');
     slider.addEventListener('input', () => {
@@ -77,11 +71,12 @@
       }
       resize(canvas);
       G.Render.drawScene(ctx, sc, canvas.width, canvas.height);
-      // Строка состояния: число живых атомов героя и шаг физики.
+      // Строка состояния: атомы героя, шаг физики и ход комбо.
       const st = $('status');
       if (st) {
+        const combo = sc.hero.state === 2 ? ' · комбо ' + (sc.hero.comboIndex + 1) + '/3' : '';
         st.textContent = 'атомов героя: ' + sc.atoms.countActive() +
-          ' · шаг физики: ' + Math.round(1 / STEP) + ' Гц';
+          ' · шаг физики: ' + Math.round(1 / STEP) + ' Гц' + combo;
       }
       requestAnimationFrame(frame);
     }

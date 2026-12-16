@@ -34,6 +34,8 @@ Pose poseRun(double g);
 Pose poseStrike(double u, double& arc);
 Pose poseTumble(double t);
 
+// Хвост тумана: четыре звена тянутся за тазом, колышутся ветром и волной.
+void tailStep(HumanoidRig& r, const Wind& wind, double dt, double time);
 // Перенести позу в мир: зеркало лица, масштаб, опора pos.
 void worldJoint(HumanoidRig& r, const Pose& p);
 // Кувырк: повернуть тело вокруг таза на bodyAngle.

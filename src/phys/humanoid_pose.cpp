@@ -10,6 +10,11 @@ namespace {
 
 constexpr double kPi = 3.141592653589793;
 
+// Пружина с демпфером: скорость направлена к цели.
+Vec2 dampTo(Vec2 cur, Vec2 target, double rate, double dt) {
+  return cur + (target - cur) * (1.0 - std::exp(-rate * dt));
+}
+
 Vec2 armPoint(double ang, double reach) {
   return Vec2{std::cos(ang) * reach, std::sin(ang) * reach};
 }
@@ -123,6 +128,28 @@ Pose poseTumble(double t) {
   p.footR = Vec2{14.0 + 5.0 * std::sin(t * 8.0 + 2.0),
                  -14.0 + 5.0 * std::sin(t * 8.0)};
   return p;
+}
+
+// Хвост тумана: четыре звена тянутся за тазом, колышутся ветром и волной.
+void tailStep(HumanoidRig& r, const Wind& wind, double dt, double time) {
+  double s = r.scale;
+  double seg = kTailSeg * s;
+  r.tail[0] = r.pelvis + Vec2{-r.face * 9.0 * s, 2.0 * s};
+  for (int i = 1; i < HumanoidRig::kTailSegs; ++i) {
+    Vec2 prev = r.tail[i - 1];
+    Vec2 d = r.tail[i] - prev;
+    double l = len(d);
+    Vec2 dir = l > 1e-6 ? d * (1.0 / l) : Vec2{-r.face, 0.3};
+    Vec2 rest = prev + dir * seg;
+    double wt = time * 2.6 + 0.5;
+    Vec2 wave{std::sin(wt - i * 1.1) * 8.0 * s,
+              std::cos(wt * 0.8 - i * 1.3) * 5.0 * s};
+    Vec2 drift = wind.vec * (0.05 * i) + wave + Vec2{-r.face * 6.0 * s, 0.0};
+    Vec2 p = dampTo(r.tail[i] + drift * dt, rest, 10.0, dt);
+    Vec2 nd = p - prev;
+    double nl = len(nd);
+    r.tail[i] = nl > 1e-6 ? prev + nd * (seg / nl) : rest;
+  }
 }
 
 void worldJoint(HumanoidRig& r, const Pose& p) {

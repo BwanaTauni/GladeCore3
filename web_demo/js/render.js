@@ -5,10 +5,11 @@
   const G = (root.Glade = root.Glade || {});
   const C = () => G.Mat.COLORS;
 
-  const VIEW_W_WIDE = 1000;   // ширина мира в единицах на широком экране
-  const VIEW_W_TALL = 640;    // на вертикальном экране — крупнее, с обрезкой краёв
-  const VIEW_CX = 490;        // центр обзора по миру (герой, дерево, монстр)
+  const VIEW_W_WIDE = 760;    // ширина мира в единицах на широком экране
+  const VIEW_W_TALL = 640;    // на вертикальном экране — вся поляна без обрезки
+  const VIEW_CX = 340;        // центр компактной сцены (герой 140, монстр 470)
   const GROUND_SCREEN_Y = 0.76;  // доля высоты кадра, где стоит земля
+  const SHAKE_PX = 9.0;       // размах тряски камеры при ударе, px
 
   function rgba(c, a) {
     return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' +
@@ -170,19 +171,51 @@
     drawAtomList(ctx, sc.atoms.atoms, tx, ty, k, { onlyActive: true });
   }
 
-  // Полный кадр: небо, земля, трава, дерево, монстр, герой, подписи зон.
-  // Широкий экран показывает весь мир, вертикальный — крупнее, с обрезкой.
+  // Вспышка удара: кольцо и тёплое пятно в точке попадания во время hitstop.
+  function drawImpact(ctx, sc, tx, ty, k) {
+    if (sc.hitstopTimer <= 0) return;
+    const p = sc.impactPoint;
+    const r = Math.max(12, sc.impactRadius * 0.55) * k;
+    const a = Math.min(1, sc.hitstopTimer / 0.055);
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(tx(p.x), ty(p.y), 0, tx(p.x), ty(p.y), r);
+    g.addColorStop(0, 'rgba(255,236,180,' + (0.75 * a).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,150,70,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(tx(p.x) - r, ty(p.y) - r, r * 2, r * 2);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = 'rgba(255,240,200,' + (0.8 * a).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(1.5, 3.0 * k);
+    ctx.beginPath();
+    ctx.ellipse(tx(p.x), ty(p.y), r * 0.82, r * 0.62, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Мягкое слежение камеры и микро-тряска от удара.
+  function cameraOf(sc) {
+    const follow = (sc.camX - 270.0) * 0.35;
+    const sh = sc.cameraShake;
+    const t = sc.time * 47.0;
+    const ox = Math.sin(t * 1.7) * SHAKE_PX * sh;
+    const oy = Math.cos(t * 2.3) * SHAKE_PX * 0.6 * sh;
+    return { cx: VIEW_CX + follow + ox, cy: oy };
+  }
+
+  // Полный кадр: небо, земля, трава, дерево, монстр, герой, вспышка, подписи.
+  // Камера мягко едет за героем и вздрагивает; вся поляна видна в портрете.
   function drawScene(ctx, sc, W, H) {
     const ppu = W / (W >= H * 1.15 ? VIEW_W_WIDE : VIEW_W_TALL);
     const gy = H * GROUND_SCREEN_Y;
-    const tx = (x) => W * 0.5 + (x - VIEW_CX) * ppu;
-    const ty = (y) => gy + y * ppu;
+    const cam = cameraOf(sc);
+    const tx = (x) => W * 0.5 + (x - cam.cx) * ppu;
+    const ty = (y) => gy + y * ppu + cam.cy;
     drawSky(ctx, W, H);
-    drawGround(ctx, W, H, gy);
+    drawGround(ctx, W, H, gy + cam.cy);
     drawGrass(ctx, sc, tx, ty, ppu);
     drawTree(ctx, sc, tx, ty, ppu);
     drawMonster(ctx, sc, tx, ty, ppu);
     drawHero(ctx, sc, tx, ty, ppu);
+    drawImpact(ctx, sc, tx, ty, ppu);
     drawLabels(ctx, W, H, tx, ty);
   }
 
@@ -190,9 +223,9 @@
     ctx.font = '600 12px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
     ctx.fillStyle = 'rgba(190,220,235,0.55)';
     ctx.textAlign = 'center';
-    ctx.fillText('дух · герой', tx(200), Math.min(H - 14, ty(26)));
-    ctx.fillText('атомное дерево', tx(600), Math.min(H - 14, ty(26)));
-    ctx.fillText('монстр', tx(800), Math.min(H - 14, ty(26)));
+    ctx.fillText('дух · герой', tx(140), Math.min(H - 14, ty(26)));
+    ctx.fillText('атомное дерево', tx(330), Math.min(H - 14, ty(26)));
+    ctx.fillText('монстр', tx(470), Math.min(H - 14, ty(26)));
   }
 
   G.Render = { drawScene, grassbladeColor: C };

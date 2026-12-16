@@ -1,13 +1,16 @@
 #pragma once
 // humanoid_rig.hpp — скелет духа-героя ~190 ед. при scale = 1: 16 костей,
-// состояния Idle / Run / Strike / Knockback, хвост тумана из четырёх звеньев.
+// состояния Idle / Run / Strike (трёххитовое комбо) / Dash / Knockback,
+// выпад вперёд, хвост тумана из четырёх звеньев.
 #include "atom_world.hpp"
 #include "materials.hpp"
 #include "math2d.hpp"
 
 namespace phys {
 
-enum RigState : int { RIG_IDLE = 0, RIG_RUN = 1, RIG_STRIKE = 2, RIG_KNOCKBACK = 3 };
+enum RigState : int {
+  RIG_IDLE = 0, RIG_RUN = 1, RIG_STRIKE = 2, RIG_KNOCKBACK = 3, RIG_DASH = 4
+};
 
 struct HumanoidRig {
   static constexpr int kTailSegs = 4;
@@ -37,6 +40,13 @@ struct HumanoidRig {
   double boundMaxX = 940.0;
   double strikeU = 0.0;        // 0..1 фаза удара
   double strikeArc = 0.0;      // 0..1 дуга взмаха
+  int comboIndex = 0;          // 0 косой удар, 1 апперкот, 2 слэм
+  double comboQueue = 0.0;     // очередь следующего удара комбо, с
+  double dashU = 0.0;          // 0..1 фаза рывка
+  double lungeVel = 0.0;       // выпад вперёд по земле, ед/с
+  double knockU = 0.0;         // 0..1 фаза отбрасывания для позы
+  double knockTotal = 0.0;     // оценка полной длительности отбрасывания
+  double moveSpeed = 190.0;    // скорость бега (копия runSpeed для сцены)
   bool strikeHit = false;      // кадр попадания (сбрасывает сцена)
   bool stepL = false;          // кадр постановки левой ступни
   bool stepR = false;          // кадр постановки правой ступни
@@ -55,6 +65,10 @@ struct HumanoidRig {
   void reset(Vec2 startPos);
   void setState(int s);
   void applyKnockback(Vec2 dir, double force);
+  // Комбо: если удар уже идёт, следующий встанет в очередь.
+  void requestStrike();
+  // Рывок: низкий бросок вперёд с выпадом.
+  void startDash();
   void update(double dt, const Wind& wind, double time);
   void buildAtoms(AtomWorld& world, Rng& rng);
 };

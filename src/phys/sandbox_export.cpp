@@ -46,8 +46,10 @@ void atom(std::string& o, const Atom& a, int i) {
 
 void heroJson(std::string& o, const SandboxScene& sc) {
   const HumanoidRig& h = sc.hero;
-  o += "\"hero\":{\"state\":";
-  o += std::to_string(h.state);
+  o += "\"hero\":{\"state\":" + std::to_string(h.state);
+  o += ",\"combo\":" + std::to_string(h.comboIndex);
+  o += ",\"strikeArc\":";
+  num(o, h.strikeArc);
   o += ",\"scale\":";
   num(o, h.scale);
   o += ",\"face\":";
@@ -60,14 +62,10 @@ void heroJson(std::string& o, const SandboxScene& sc) {
   pt(o, h.chest);
   o += ",\"head\":";
   pt(o, h.head);
-  o += ",\"handR\":";
-  pt(o, h.handR);
-  o += ",\"handL\":";
-  pt(o, h.handL);
-  o += ",\"elbowR\":";
-  pt(o, h.elbowR);
-  o += ",\"elbowL\":";
-  pt(o, h.elbowL);
+  o += ",\"handR\":"; pt(o, h.handR);
+  o += ",\"handL\":"; pt(o, h.handL);
+  o += ",\"elbowR\":"; pt(o, h.elbowR);
+  o += ",\"elbowL\":"; pt(o, h.elbowL);
   o += ",\"kneeR\":";
   pt(o, h.kneeR);
   o += ",\"kneeL\":";
@@ -182,7 +180,13 @@ std::string exportSceneJson(const SandboxScene& sc) {
   num(o, sc.wind.vec.x);
   o += ',';
   num(o, sc.wind.gust);
-  o += "],";
+  o += "],\"hitstop\":";
+  num(o, sc.hitstopTimer);
+  o += ",\"shake\":";
+  num(o, sc.cameraShake);
+  o += ",\"camX\":";
+  num(o, sc.camX);
+  o += ',';
   heroJson(o, sc);
   o += ',';
   atomsJson(o, sc);
